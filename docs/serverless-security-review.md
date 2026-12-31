@@ -16,7 +16,7 @@ The following routes intentionally remain public at API Gateway:
 
 All other declared main API routes remain protected by the existing authorizer. The main API already sends stage access logs to CloudWatch; its access-log group now retains 365 days. MCP receives an access-log group with the same request ID, route, status, integration status, and latency fields and 365-day retention.
 
-Runtime IAM policies continue to scope SSM reads, S3 prefixes, queues, SES identities, and application resources to their configured ARNs. The remaining resource wildcards are limited to KMS decrypts guarded by `kms:ViaService` plus the exact SSM parameter encryption context, Textract operations without resource-level IAM support, Rekognition's built-in moderation API, and the account-root KMS key-administration statement.
+Runtime IAM policies continue to scope SSM reads, S3 prefixes, queues, SES identities, and application resources to their configured ARNs. MCP also places a permissions boundary on its Lambda role to cap the AWS managed basic logging policy to that function's log group and the single SecureString parameter it reads. The remaining resource wildcards are limited to KMS decrypts guarded by `kms:ViaService` plus the exact SSM parameter encryption context, Textract operations without resource-level IAM support, Rekognition's built-in moderation API, and the account-root KMS key-administration statement.
 
 ## Scheduled work failures
 

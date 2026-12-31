@@ -12,3 +12,9 @@ resource "aws_apigatewayv2_stage" "default" {
     })
   }
 }
+
+# Restrict the AWS managed basic execution policy to this Lambda's log group
+# and the single SecureString parameter it reads.
+resource "aws_iam_role" "lambda_execution" {
+  permissions_boundary = aws_iam_policy.lambda_execution_boundary.arn
+}
