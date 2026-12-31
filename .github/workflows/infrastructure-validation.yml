@@ -1,0 +1,61 @@
+name: Infrastructure validation
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Scan repository history for secrets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Scan for leaked credentials
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "false"
+
+  validate:
+    name: Validate infrastructure and deployable artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.17.3
+      - name: Validate Terraform stacks
+        run: bash ./scripts/validate-stacks.sh
+      - name: Reject tracked local configuration
+        run: bash ./scripts/validate-repo-hygiene.sh
+      - name: Validate JSON, shell and website JavaScript
+        run: bash ./scripts/validate-artifacts.sh
+
+  test-dns-sync:
+    name: Test DNS sync Lambdas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Go
+        uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
+        with:
+          go-version-file: stacks/ecs/dns-sync/go.mod
+          cache-dependency-path: |
+            stacks/ecs/dns-sync/go.sum
+            stacks/ecs/mcp/dns-sync/go.sum
+      - name: Run DNS sync tests
+        run: |
+          go -C stacks/ecs/dns-sync test ./...
+          go -C stacks/ecs/mcp/dns-sync test ./...

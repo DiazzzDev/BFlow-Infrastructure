@@ -1,0 +1,40 @@
+aws_region                     = "us-east-1"
+database_url_parameter_name    = "/bflow/serverless/database-url"
+polar_secret_parameter_name    = "/bflow/serverless/polar-webhook-secret"
+cognito_user_pool_id           = "us-east-1_example"
+cognito_web_client_id          = "replace-with-web-client-id"
+cognito_mobile_client_id       = "replace-with-mobile-client-id"
+cognito_mcp_client_id          = "replace-with-bflow-mcp-client-id"
+cognito_domain                 = "your-domain.auth.us-east-1.amazoncognito.com"
+cognito_redirect_uri            = "http://localhost:5173/auth/callback"
+read_api_stage_name            = "read"
+reserved_concurrent_executions = -1
+db_pool_max_conns              = 1
+receipt_storage_bucket         = "bflow-receipts-private"
+read_lambda_memory_size        = 256
+read_api_throttling_rate_limit = 0.555556
+read_api_throttling_burst_limit = 100
+write_api_throttling_rate_limit = 5
+write_api_throttling_burst_limit = 10
+ses_from_identity_arn = "arn:aws:ses:us-east-1:000000000000:identity/example.invalid"
+gmail_oauth_secret_arn = "arn:aws:secretsmanager:us-east-1:000000000000:secret:example.invalid"
+fcm_service_account_json_parameter_name = "/bflow/serverless/notifications/fcm-service-account-json"
+email_frontend_url = "https://app.example.invalid"
+email_logo_url = "https://cdn.example.invalid/logo.svg"
+support_email = "support@example.invalid"
+alert_email   = "alerts@example.invalid"
+
+write_database_url_parameter_names = {
+  categories = "/bflow/serverless/write/categories/database-url"
+  budgets    = "/bflow/serverless/write/budgets/database-url"
+  wallets    = "/bflow/serverless/write/wallets/database-url"
+  incomes    = "/bflow/serverless/write/incomes/database-url"
+  expenses   = "/bflow/serverless/write/expenses/database-url"
+  transfers  = "/bflow/serverless/write/transfers/database-url"
+  recurring-crud = "/bflow/serverless/write/recurring-crud/database-url"
+}
+
+tags = {
+  Project     = "bflow-serverless"
+  Environment = "development"
+}

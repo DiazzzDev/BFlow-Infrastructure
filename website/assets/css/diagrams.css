@@ -1,0 +1,199 @@
+.architecture-svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: top left;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.architecture-svg text { fill: var(--text-secondary); font-size: 11px; }
+.architecture-svg .node-title { fill: var(--text-primary); font-size: 12px; font-weight: 650; }
+.architecture-svg .node-subtitle { font-size: 10px; }
+.architecture-svg .boundary-label { fill: var(--text-primary); font-size: 12px; font-weight: 650; }
+.architecture-svg .subnet-label { fill: var(--text-secondary); font-size: 10px; font-weight: 600; }
+.architecture-svg .cloud-boundary { fill: var(--surface-elevated); stroke: var(--border); stroke-width: 1.4; }
+.architecture-svg .region-boundary { fill: var(--bg); stroke: var(--border); stroke-width: 1.2; }
+.architecture-svg .vpc-boundary { fill: color-mix(in srgb, var(--surface) 72%, var(--aws-network) 7%); stroke: var(--aws-network); stroke-width: 1.4; }
+.architecture-svg .subnet-public { fill: color-mix(in srgb, var(--surface) 86%, var(--aws-network) 5%); stroke: color-mix(in srgb, var(--aws-network) 68%, var(--border)); stroke-width: 1; }
+.architecture-svg .subnet-private { fill: color-mix(in srgb, var(--surface) 84%, var(--aws-network) 5%); stroke: color-mix(in srgb, var(--aws-network) 68%, var(--border)); stroke-width: 1; }
+.architecture-svg .release-lane, .architecture-svg .domain-lane { fill: var(--surface-elevated); stroke: var(--border); stroke-width: 1.1; }
+.architecture-svg .node-surface { fill: var(--surface); stroke: var(--border); stroke-width: 1.1; }
+.architecture-svg .node-verified .node-surface { stroke: color-mix(in srgb, var(--accent-ok) 55%, var(--border)); }
+.architecture-svg .node-pending .node-surface { stroke: color-mix(in srgb, var(--accent-warn) 65%, var(--border)); }
+.architecture-svg .node-shared .node-surface { stroke: var(--border); }
+.architecture-svg .service-icon-svg { opacity: 1; }
+.architecture-svg .service-icon-custom { filter: none; }
+.architecture-svg .service-compute .node-surface { stroke: color-mix(in srgb, var(--aws-compute) 62%, var(--border)); }
+.architecture-svg .service-network .node-surface { stroke: color-mix(in srgb, var(--aws-network) 62%, var(--border)); }
+.architecture-svg .service-security .node-surface { stroke: color-mix(in srgb, var(--aws-security) 62%, var(--border)); }
+.architecture-svg .service-storage .node-surface { stroke: color-mix(in srgb, var(--aws-storage) 62%, var(--border)); }
+.architecture-svg .external-node .node-surface { stroke-dasharray: 5 4; }
+.architecture-svg .mono-list { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 9px; }
+.architecture-svg .wire { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.architecture-svg .wire-app { stroke: var(--accent-info); }
+.architecture-svg .wire-data { stroke: var(--accent-ok); }
+.architecture-svg .wire-release { stroke: var(--text-secondary); }
+.architecture-svg .wire-async { stroke: var(--aws-network); }
+.architecture-svg .wire-external { stroke: var(--text-secondary); }
+.serverless-svg .wire-app { stroke: var(--aws-network); }
+.serverless-svg .wire-data { stroke: var(--aws-storage); }
+.architecture-svg .wire-dashed { stroke-dasharray: 6 5; }
+.architecture-svg #mono-arrow-app path, .architecture-svg #serverless-arrow path { fill: var(--accent-info); }
+.architecture-svg #mono-arrow-data path { fill: var(--accent-ok); }
+.architecture-svg #mono-arrow-release path { fill: var(--text-secondary); }
+.architecture-svg #serverless-arrow-http path, .architecture-svg #serverless-arrow-async path { fill: var(--aws-network); }
+.architecture-svg #serverless-arrow-external path { fill: var(--text-secondary); }
+.architecture-svg .svg-badge { stroke: none; }
+.architecture-svg .badge-verified { fill: var(--accent-ok); }
+.architecture-svg .badge-pending { fill: var(--accent-warn); }
+.architecture-svg .svg-badge-text { fill: var(--surface); font-size: 9px; font-weight: 700; }
+
+.serverless-svg .serverless-lane,
+.serverless-svg .domain-boundary { fill: var(--surface-elevated); stroke: var(--border); stroke-width: 1; }
+.architecture-svg.serverless-svg .diagram-node .node-surface { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+.architecture-svg.serverless-svg .external-node .node-surface { stroke: var(--border); stroke-dasharray: 4 3; }
+.serverless-svg .lane-title { fill: var(--text-primary); font-size: 15px; font-weight: 650; }
+.serverless-svg .subdomain-title { fill: var(--text-primary); font-size: 12.5px; font-weight: 650; }
+.serverless-svg .domain-list { fill: var(--text-secondary); font-size: 11px; }
+.serverless-svg .function-name { fill: var(--text-primary); font-size: 11.5px; font-weight: 650; }
+.serverless-svg .domain-divider { stroke: var(--border); stroke-width: .8; }
+.serverless-svg .job-name { font-size: 10.5px; }
+.serverless-svg .queue-name { fill: var(--text-primary); font-size: 9.5px; font-weight: 650; }
+.serverless-svg .queue-detail { fill: var(--text-secondary); font-size: 9px; }
+.serverless-svg .queue-badge { fill: var(--surface-elevated); stroke: var(--border); stroke-width: .8; }
+.serverless-svg .queue-badge-label { fill: var(--text-primary); font-size: 8.5px; font-weight: 650; }
+.serverless-svg .state-badge { fill: color-mix(in srgb, var(--accent-warn) 12%, var(--surface)); stroke: color-mix(in srgb, var(--accent-warn) 35%, var(--border)); stroke-width: .8; }
+.serverless-svg .state-badge-text { fill: var(--accent-warn); font-size: 8.5px; font-weight: 750; }
+.serverless-svg .schedule-footnote { fill: var(--text-secondary); font-size: 11px; }
+.serverless-svg .state-badge-text { text-transform: uppercase; }
+.serverless-svg .wire-label { fill: var(--text-secondary); font-size: 9.5px; font-weight: 600; paint-order: stroke; stroke: var(--surface-elevated); stroke-width: 3px; stroke-linejoin: round; }
+.serverless-svg .wire-label-app { fill: var(--aws-network); }
+.serverless-svg .wire-label-data { fill: var(--aws-data); }
+.serverless-svg .wire-app { stroke: var(--aws-network); }
+.serverless-svg .wire-async { stroke: var(--aws-storage); }
+.serverless-svg .wire-data { stroke: var(--aws-data); }
+.serverless-svg .wire-external { stroke: var(--text-secondary); stroke-dasharray: 5 4; }
+.serverless-svg #serverless-arrow-http path { fill: var(--aws-network); }
+.serverless-svg #serverless-arrow-async path { fill: var(--aws-storage); }
+.serverless-svg #serverless-arrow-data path { fill: var(--aws-data); }
+.serverless-svg #serverless-arrow-external path { fill: var(--text-secondary); }
+
+.serverless-operations {
+  display: grid;
+  gap: 26px;
+  margin-top: 28px;
+}
+.operations-panel {
+  min-width: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.operations-panel h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+.operations-note {
+  margin: 5px 0 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.technical-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.technical-table th,
+.technical-table td {
+  min-width: 0;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.technical-table th {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+.technical-table td code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.technical-table .schedule-human {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.schedule-table th:nth-child(1) { width: 21%; }
+.schedule-table th:nth-child(2) { width: 30%; }
+.schedule-table th:nth-child(3) { width: 27%; }
+.schedule-table th:nth-child(4) { width: 22%; }
+.queue-table th:nth-child(1) { width: 31%; }
+.queue-table th:nth-child(2) { width: 29%; }
+.queue-table th:nth-child(3) { width: 40%; }
+.technical-table .state-disabled {
+  display: inline-flex;
+  margin-top: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+@media (max-width: 640px) {
+  .technical-table,
+  .technical-table tbody { display: block; }
+  .technical-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .technical-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+  }
+  .technical-table td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 7px;
+    border: 0;
+  }
+  .technical-table td::before {
+    content: attr(data-label);
+    color: var(--text-secondary);
+    font-size: 9px;
+    font-weight: 650;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+  }
+  .schedule-table td:nth-child(1),
+  .schedule-table td:nth-child(3),
+  .queue-table td:nth-child(1) { grid-column: 1 / -1; }
+}
+
+@media (max-width: 390px) {
+  .technical-table tr { grid-template-columns: minmax(0, 1fr); }
+  .technical-table td:nth-child(n) { grid-column: 1; }
+}

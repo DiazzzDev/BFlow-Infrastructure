@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light;
+  --page: #f4f7fb;
+  --surface: #fff;
+  --ink: #172b4d;
+  --muted: #526581;
+  --line: #c8d2df;
+  --active: #174ea6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--ink);
+  background: var(--page);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--active);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.version-nav {
+  display: flex;
+  justify-content: flex-end;
+  width: min(100% - 24px, 1160px);
+  margin: 12px auto 0;
+}
+
+.version-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(24 48 82 / 8%);
+}
+
+.version-tab {
+  min-width: 112px;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.version-tab[aria-selected="true"] {
+  color: #fff;
+  background: var(--active);
+}
+
+.version-tab:focus-visible {
+  outline: 3px solid #00a1c9;
+  outline-offset: 2px;
+}
+
+.architecture {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.version-panel {
+  width: 100%;
+}
+
+.version-panel[hidden] {
+  display: none;
+}
+
+.version-panel iframe {
+  display: block;
+  width: 100%;
+  min-height: 900px;
+  border: 0;
+  background: var(--page);
+}
+
+@media (max-width: 600px) {
+  .version-nav {
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .version-tab {
+    min-width: 132px;
+  }
+}

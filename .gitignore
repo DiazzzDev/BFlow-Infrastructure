@@ -1,0 +1,32 @@
+# Terraform working data and generated plans
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+**/.build/
+**/dist/
+**/*.zip
+/state-backups/
+
+# Local environment values and exported source-repository files.
+# Keep only sanitized templates such as .env.example and *.env.example.
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+*.env
+!*.env.example
+!*.env.*.example
+/local-files/
+
+# The source directory copy created during extraction is retained locally,
+# while Terraform uses the sibling dns-sync path preserved from the original.
+/stacks/ecs/dns-sync/dns-sync/
+/stacks/ecs/mcp/dns-sync/dns-sync/

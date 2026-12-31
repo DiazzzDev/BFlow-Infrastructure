@@ -1,0 +1,161 @@
+direction right
+title BFlow production ECS architecture
+colorMode pastel
+styleMode plain
+typeface clean
+textSize large
+connectorStyle elbow
+wrap on
+
+// External systems
+PC_User [icon: monitor, label: "PC user + mobile\nWeb client"]
+MCP_Clients [icon: terminal, label: "MCP clients\nOAuth 2.1"]
+Cloudflare [icon: cloudflare, label: "Cloudflare\nDNS + proxy"]
+Polar [icon: credit-card, label: "Polar\nSubscriptions + webhooks"]
+Supabase [icon: supabase, label: "Supabase\nPostgreSQL"]
+GitHub_Actions [icon: github-actions, label: "GitHub Actions\nBuild and deploy"]
+Alert_Email [icon: mail, label: "Alarm email\nSNS subscription"]
+
+AWS_Cloud [icon: aws, label: "AWS Cloud"] {
+  Region_US_East_1 [icon: aws-region, label: "Region us-east-1"] {
+    Production_VPC [icon: aws-vpc, label: "VPC 10.0.0.0/16"] {
+      Internet_Gateway [icon: aws-internet-gateway, label: "Internet Gateway\nPublic egress"]
+      Private_Route_Tables [icon: aws-route-table, label: "Private route tables\nNo default internet route"]
+
+      Public_Subnets [label: "Public Subnets"] {
+        Public_A [icon: aws-public-subnet, label: "Public subnet A\n10.0.1.0/24\nus-east-1a"]
+        Public_B [icon: aws-public-subnet, label: "Public subnet B\n10.0.2.0/24\nus-east-1b"]
+
+      ECS_Public_Placement [label: "bflow-cluster; public subnet pool"] {
+          BFlow_Task [icon: aws-fargate, label: "bflow-service\nREST API + OCR workers\nfamily bflow-backend; port 8080\ndesired 1 last observed"]
+          MCP_Task [icon: aws-fargate, label: "bflow-mcp\nMCP OAuth + tools\nfamily bflow-mcp; port 8081\ndesired 1 last observed"]
+          ADOT_Agent [icon: aws-distro-for-opentelemetry, label: "ADOT Java agent\nInside BFlow task"]
+        }
+      }
+
+      Private_Subnets [label: "Private Subnets"] {
+        Private_A [icon: aws-private-subnet, label: "Private subnet A\n10.0.10.0/24\nus-east-1a; no NAT"]
+        Private_B [icon: aws-private-subnet, label: "Private subnet B\n10.0.20.0/24\nus-east-1b; no NAT"]
+      }
+    }
+
+    Data [label: "Data"] {
+      Receipt_S3 [icon: aws-simple-storage-service, label: "S3 receipts\nPrivate object storage"]
+    }
+
+    Messaging_OCR [label: "Messaging and OCR"] {
+      OCR_Request_SQS [icon: aws-simple-queue-service, label: "SQS OCR requests\nReceipt ID work queue"]
+      Textract [icon: aws-textract, label: "Amazon Textract\nAsync expense analysis"]
+      OCR_Completion_SNS [icon: aws-simple-notification-service, label: "SNS OCR topic\nTextract completion"]
+      OCR_Result_SQS [icon: aws-simple-queue-service, label: "SQS OCR results\nCompletion queue"]
+    }
+
+    Security [label: "Security"] {
+      Cognito [icon: aws-cognito, label: "Amazon Cognito\nHosted UI, issuer, JWKS"]
+      IAM_Task_Roles [icon: aws-iam-role, label: "ECS and Lambda roles\nRuntime permissions"]
+      Secrets_Manager [icon: aws-secrets-manager, label: "AWS Secrets Manager\nPolar and Cloudflare tokens"]
+    }
+
+    Observability [label: "Observability"] {
+      XRay [icon: aws-x-ray, label: "AWS X-Ray\nOTLP traces"]
+      CloudWatch [icon: aws-cloudwatch, label: "Amazon CloudWatch\nLogs, metrics, alarms"]
+      Alarm_SNS [icon: aws-simple-notification-service, label: "SNS alarm topic\nMetric alarm delivery"]
+    }
+
+    CICD_Automation [label: "CI/CD and Automation"] {
+      IAM_OIDC [icon: aws-identity-and-access-management, label: "GitHub OIDC roles\nRepo-scoped AWS access"]
+      ECR [icon: aws-elastic-container-registry, label: "ECR repositories\nbflow-backend + bflow-mcp"]
+      ECS_Steady_State [icon: aws-eventbridge, label: "EventBridge rule\nECS steady state"]
+      BFlow_DNS_Lambda [icon: aws-lambda, label: "bflow-dns-sync\nUpdate API A record"]
+      MCP_DNS_Lambda [icon: aws-lambda, label: "MCP DNS sync Lambda\nUpdate MCP A record"]
+    }
+  }
+}
+
+// Runtime and authentication: DNS is separate from proxied HTTPS traffic.
+PC_User > Cloudflare: "DNS query: web + API" [color: #2563EB]
+Cloudflare > PC_User: "Proxied A answer" [color: #2563EB]
+PC_User > Cognito: "InitiateAuth / OAuth2 login" [color: #2563EB]
+Cognito > PC_User: "Access + ID JWT" [color: #2563EB]
+PC_User > Cloudflare: "HTTPS API; Bearer access JWT" [color: #2563EB]
+Cloudflare > BFlow_Task: "API origin TCP :8080" [color: #2563EB]
+BFlow_Task > Cognito: "GET JWKS; validate issuer + JWT" [color: #2563EB]
+BFlow_Task > Supabase: "PostgreSQL over TLS" [color: #2563EB]
+Polar > Cloudflare: "Signed webhook HTTPS" [color: #2563EB]
+MCP_Clients > Cloudflare: "DNS query: MCP" [color: #2563EB]
+Cloudflare > MCP_Clients: "Proxied A answer" [color: #2563EB]
+MCP_Clients > Cloudflare: "HTTPS /mcp; OAuth token" [color: #2563EB]
+Cloudflare > MCP_Task: "MCP origin TCP :8081" [color: #2563EB]
+MCP_Task > Cognito: "OAuth proxy + JWKS validation" [color: #2563EB]
+Cognito > MCP_Task: "OAuth token response" [color: #2563EB]
+MCP_Task > Cloudflare: "BFlow API; Bearer JWT" [color: #2563EB]
+
+// OCR: the numbered arrows follow upload, queueing, Textract, notification, and API consumption.
+BFlow_Task > PC_User: "Presigned upload URL" [color: #F97316]
+PC_User > Receipt_S3: "1. PUT receipt object" [color: #F97316]
+BFlow_Task > OCR_Request_SQS: "2. Enqueue receipt ID" [color: #F97316]
+OCR_Request_SQS > BFlow_Task: "3. Receive request" [color: #F97316]
+BFlow_Task > Textract: "3. StartExpenseAnalysis" [color: #F97316]
+Receipt_S3 > Textract: "4. Read S3 object" [color: #F97316]
+Textract > OCR_Completion_SNS: "5. Job completion" [color: #F97316]
+OCR_Completion_SNS > OCR_Result_SQS: "5. SNS notification" [color: #F97316]
+OCR_Result_SQS > BFlow_Task: "6. Poll and persist result" [color: #F97316]
+BFlow_Task > Textract: "GetExpenseAnalysis" [color: #F97316]
+
+// ECS public networking and subnet associations.
+Public_A > Internet_Gateway: "0.0.0.0/0 route" [color: #64748B]
+Public_B > Internet_Gateway: "0.0.0.0/0 route" [color: #64748B]
+Private_A > Private_Route_Tables: "Route table association" [color: #64748B]
+Private_B > Private_Route_Tables: "Route table association" [color: #64748B]
+
+// CI/CD: both repositories use GitHub OIDC and publish separate task images.
+GitHub_Actions > IAM_OIDC: "AssumeRoleWithWebIdentity" [color: #16A34A]
+IAM_OIDC > ECR: "Push task image" [color: #16A34A]
+ECR > BFlow_Task: "Deploy backend image" [color: #16A34A]
+ECR > MCP_Task: "Deploy MCP image" [color: #16A34A]
+
+// Optional DNS automation: the Terraform variables default to disabled.
+BFlow_Task --> ECS_Steady_State: "Opt-in steady-state event" [color: #7C3AED]
+MCP_Task --> ECS_Steady_State: "Opt-in steady-state event" [color: #7C3AED]
+ECS_Steady_State --> BFlow_DNS_Lambda: "Filter bflow-service" [color: #7C3AED]
+ECS_Steady_State --> MCP_DNS_Lambda: "Filter bflow-mcp" [color: #7C3AED]
+Secrets_Manager > BFlow_Task: "Inject Polar secrets" [color: #2563EB]
+Secrets_Manager --> BFlow_DNS_Lambda: "Optional Cloudflare secret" [color: #7C3AED]
+Secrets_Manager --> MCP_DNS_Lambda: "Optional Cloudflare secret" [color: #7C3AED]
+BFlow_DNS_Lambda --> Cloudflare: "Optional API A update; proxied true" [color: #7C3AED]
+MCP_DNS_Lambda --> Cloudflare: "Optional MCP A update; proxied true" [color: #7C3AED]
+IAM_Task_Roles > BFlow_Task: "Task execution and runtime role" [color: #2563EB]
+IAM_Task_Roles > MCP_Task: "Task execution and runtime role" [color: #2563EB]
+IAM_Task_Roles --> BFlow_DNS_Lambda: "Optional Lambda role" [color: #7C3AED]
+IAM_Task_Roles --> MCP_DNS_Lambda: "Optional Lambda role" [color: #7C3AED]
+
+// Observability flows.
+BFlow_Task > ADOT_Agent: "OTel Java instrumentation" [color: #0891B2]
+ADOT_Agent > XRay: "OTLP traces" [color: #0891B2]
+BFlow_Task > CloudWatch: "awslogs application logs" [color: #0891B2]
+MCP_Task > CloudWatch: "awslogs application logs" [color: #0891B2]
+CloudWatch > Alarm_SNS: "CloudWatch ALARM" [color: #0891B2]
+Alarm_SNS > Alert_Email: "Email notification" [color: #0891B2]
+
+legend [position: bottom] {
+  [color: #2563EB, label: "Runtime and authentication"]
+  [color: #F97316, label: "OCR workflow"]
+  [color: #16A34A, label: "Release"]
+  [color: #7C3AED, label: "DNS automation"]
+  [color: #0891B2, label: "Observability"]
+}
+
+// OCR sequence by code path:
+// 1. Browser uploads the receipt directly to the private S3 bucket using a presigned URL.
+// 2. BFlow publishes the receipt ID to the OCR request queue.
+// 3. The monolith polls that queue and starts asynchronous Textract Expense Analysis.
+// 4. Textract reads the S3 object and analyzes it.
+// 5. Textract publishes completion to SNS; SNS delivers the notification to the result queue.
+// 6. The monolith polls the result queue, fetches the Textract result, and persists it for review.
+//
+// POR CONFIRMAR:
+// - Current AWS desired/running counts. Last observed ECS snapshot: bflow-service 1/1 and bflow-mcp 1/1; AWS CLI credentials are unavailable for a fresh read.
+// - Current task placement AZ and subnet IDs; Terraform configures both public subnets as the placement pool.
+// - Whether either optional DNS-sync stack is enabled in the applied state; both Terraform variables default to false.
+// - Current Cloudflare record proxy mode and origin TLS mode. The Go updater writes proxied=true; the live record and TLS mode were not readable.
+// - Current confirmation status for the CloudWatch alarm email subscription.

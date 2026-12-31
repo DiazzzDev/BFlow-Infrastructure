@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-elevated: #fbfcfe;
+  --border: #dce1e8;
+  --text-primary: #18212f;
+  --text-secondary: #5d6878;
+  --accent-ok: #126b45;
+  --accent-warn: #895000;
+  --accent-info: #315d9b;
+  --aws-compute: #ec7211;
+  --aws-network: #8c4fff;
+  --aws-security: #dd344c;
+  --aws-storage: #3f8624;
+  --aws-data: #0f766e;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11151b;
+  --surface: #191f28;
+  --surface-elevated: #202833;
+  --border: #343e4b;
+  --text-primary: #edf1f6;
+  --text-secondary: #a9b4c2;
+  --accent-ok: #63d59b;
+  --accent-warn: #f1bb65;
+  --accent-info: #91b7ff;
+  --aws-compute: #ff9f4a;
+  --aws-network: #b18cff;
+  --aws-security: #ff7284;
+  --aws-storage: #78c64e;
+  --aws-data: #42cabb;
+}

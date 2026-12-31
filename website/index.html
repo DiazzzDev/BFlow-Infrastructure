@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-choice="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BFlow infrastructure architecture documentation for ECS and Serverless deployments." data-i18n-content="document.description">
+  <title data-i18n="document.title">BFlow Infrastructure documentation</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem('bflow-architecture-theme') || 'auto';
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored === 'light' || stored === 'dark' ? stored : (systemDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themeChoice = stored;
+      } catch {
+        document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.themeChoice = 'auto';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/css/tokens.css?v=6">
+  <link rel="stylesheet" href="assets/css/layout.css?v=6">
+  <link rel="stylesheet" href="assets/css/diagrams.css?v=6">
+  <script src="assets/js/theme.js?v=6" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to documentation</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-spacer" aria-hidden="true"></div>
+
+      <nav class="view-nav" aria-label="Architecture view" data-i18n-aria="a11y.viewNavigation">
+        <div class="segmented-control" role="tablist" aria-label="Deployment model" data-i18n-aria="a11y.deploymentModel">
+          <button id="tab-monolith" class="view-tab" type="button" role="tab" aria-selected="true"
+            aria-controls="panel-monolith" tabindex="0" data-view="monolith" data-i18n="tabs.monolith">Monolith</button>
+          <button id="tab-serverless" class="view-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="panel-serverless" tabindex="-1" data-view="serverless" data-i18n="tabs.serverless">Serverless</button>
+        </div>
+      </nav>
+
+      <div class="header-tools">
+        <div class="language-control" role="group" aria-label="Language" data-i18n-aria="a11y.language">
+          <button type="button" class="language-button" data-language="es" aria-pressed="false" aria-label="Español" data-i18n-aria="language.es">ES</button>
+          <button type="button" class="language-button" data-language="en" aria-pressed="true" aria-label="English" data-i18n-aria="language.en">EN</button>
+        </div>
+        <label class="theme-control">
+          <span class="visually-hidden" data-i18n="a11y.theme">Theme</span>
+          <select id="theme-select" class="theme-select" aria-label="Theme" data-i18n-aria="a11y.theme">
+            <option value="auto" data-i18n="theme.auto">Auto</option>
+            <option value="light" data-i18n="theme.light">Light</option>
+            <option value="dark" data-i18n="theme.dark">Dark</option>
+          </select>
+        </label>
+        <a class="studio-link" href="https://www.bflow-studio.com/" aria-label="Open Studio" data-i18n-aria="header.openStudio" target="_blank" rel="noopener noreferrer">
+          <span class="studio-full" data-i18n="header.openStudio">Open Studio</span>
+          <span class="studio-short" data-i18n="header.studioShort">Open</span>
+          <span class="external-mark" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="content-shell">
+    <section class="page-intro" aria-labelledby="page-title">
+      <h1 id="page-title" data-i18n="page.title.monolith">BFlow ECS monolith architecture</h1>
+      <p id="page-subtitle" class="page-subtitle" data-i18n="page.subtitle.monolith">ECS production topology, AWS boundaries and release path.</p>
+    </section>
+
+    <section id="panel-monolith" class="architecture-panel" role="tabpanel" aria-labelledby="tab-monolith" data-panel="monolith">
+      <div class="diagram-heading">
+        <div class="diagram-heading-copy">
+          <h2 data-i18n="monolith.diagramTitle">Monolith ECS production topology</h2>
+        </div>
+      </div>
+
+      <div class="diagram-frame" id="monolith-diagram" role="region"
+        aria-label="Monolith architecture diagram" data-i18n-aria="a11y.monolithDiagram">
+        <svg class="architecture-svg monolith-svg" viewBox="0 0 1160 760" role="img"
+          aria-labelledby="monolith-svg-title monolith-svg-desc">
+          <title id="monolith-svg-title" data-i18n="monolith.svgTitle">BFlow monolith on AWS ECS</title>
+          <desc id="monolith-svg-desc" data-i18n="monolith.svgDesc">Clients reach two Fargate tasks in public subnets. The tasks use Cognito, Secrets Manager, CloudWatch, S3, SQS, Textract, SNS and SES. GitHub Actions deploys through OIDC and ECR. An optional DNS Lambda updates Cloudflare.</desc>
+          <defs>
+            <marker id="mono-arrow-app" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+            <marker id="mono-arrow-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+            <marker id="mono-arrow-release" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+          </defs>
+
+          <rect class="cloud-boundary" x="210" y="28" width="930" height="510" rx="18"/>
+          <text class="boundary-label" x="232" y="55" data-i18n="monolith.awsCloud">AWS Cloud</text>
+          <rect class="region-boundary" x="232" y="68" width="886" height="450" rx="14"/>
+          <text class="boundary-label" x="252" y="94" data-i18n="monolith.region">Region us-east-1</text>
+
+          <rect class="vpc-boundary" x="255" y="108" width="500" height="386" rx="12"/>
+          <image class="service-icon-svg" href="pages/monolith/icons/vpc.svg" x="276" y="116" width="16" height="16"/>
+          <text class="boundary-label" x="299" y="134" data-i18n="monolith.vpc">VPC 10.0.0.0/16</text>
+          <rect class="subnet-public" x="274" y="149" width="462" height="145" rx="10"/>
+          <text class="subnet-label" x="290" y="171" data-i18n="monolith.publicSubnets">Public subnets, 2 AZ</text>
+          <rect class="subnet-private" x="274" y="308" width="462" height="174" rx="10"/>
+          <text class="subnet-label" x="290" y="331" data-i18n="monolith.privateSubnets">Private subnets, no IGW route</text>
+
+          <path class="wire wire-app" d="M99.5 226V266" marker-end="url(#mono-arrow-app)"/>
+          <path class="wire wire-app" d="M177 302H230V233H296" marker-end="url(#mono-arrow-app)"/>
+          <path class="wire wire-data" d="M540 280V300H235V412H177" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-app" d="M436 233H446" marker-end="url(#mono-arrow-app)"/>
+          <path class="wire wire-data" d="M640 233H778V144H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 144V450"/>
+          <path class="wire wire-data" d="M778 178H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 212H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 246H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 280H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 314H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 348H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 382H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 416H798" marker-end="url(#mono-arrow-data)"/>
+          <path class="wire wire-data" d="M778 450H798" marker-end="url(#mono-arrow-data)"/>
+
+          <g class="diagram-node">
+            <rect class="node-surface" x="22" y="154" width="155" height="72" rx="10"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/cognito.svg" x="38" y="164" width="18" height="18"/>
+            <text class="node-title" x="62" y="179" data-i18n="monolith.clients">Web &amp; mobile</text>
+            <text class="node-subtitle" x="38" y="203" data-i18n="monolith.clientsRole">HTTPS client</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="22" y="266" width="155" height="72" rx="10"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/cloudflare-brand.svg" x="38" y="276" width="18" height="18"/>
+            <text class="node-title" x="62" y="291" data-i18n="monolith.cloudflare">Cloudflare proxy</text>
+            <text class="node-subtitle" x="38" y="315" data-i18n="monolith.cloudflareRole">HTTPS, task A record</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="22" y="376" width="155" height="72" rx="10"/>
+            <image class="service-icon-svg service-icon-custom" href="assets/icons/supabase.svg?v=2" x="38" y="386" width="18" height="18"/>
+            <text class="node-title" x="62" y="401" data-i18n="monolith.supabase">Supabase DB</text>
+            <text class="node-subtitle" x="38" y="425" data-i18n="monolith.supabaseRole">External PostgreSQL</text>
+          </g>
+
+          <g class="diagram-node">
+            <rect class="node-surface" x="296" y="190" width="140" height="86" rx="9"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/internet-gateway.svg" x="309" y="197" width="18" height="18"/>
+            <text class="node-title" x="333" y="213" data-i18n="monolith.gateway">Internet gateway</text>
+            <text class="node-subtitle" x="309" y="243" data-i18n="monolith.gatewayRole">Public route</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="446" y="186" width="194" height="94" rx="9"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/ecs.svg" x="462" y="196" width="18" height="18"/>
+            <text class="node-title" x="486" y="212" data-i18n="monolith.fargate">Fargate tasks</text>
+            <text class="node-subtitle" x="462" y="237" data-i18n="monolith.fargateRole">BFlow API, 2 AZ</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="294" y="347" width="205" height="76" rx="9"/>
+            <text class="node-title" x="310" y="375" data-i18n="monolith.privateA">Private A, AZ A</text>
+            <text class="node-subtitle" x="310" y="398" data-i18n="monolith.privateAAddress">10.0.10.0/24, no NAT</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="515" y="347" width="205" height="76" rx="9"/>
+            <text class="node-title" x="531" y="375" data-i18n="monolith.privateB">Private B, AZ B</text>
+            <text class="node-subtitle" x="531" y="398" data-i18n="monolith.privateBAddress">10.0.20.0/24, no NAT</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="540" y="428" width="180" height="40" rx="8"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/rds.svg?v=2" x="552" y="438" width="18" height="18"/>
+            <text class="node-title" x="576" y="445" data-i18n="monolith.rds">Optional RDS</text>
+            <text class="node-subtitle" x="576" y="460" data-i18n="monolith.rdsRole">Supabase is default</text>
+          </g>
+
+          <text class="boundary-label" x="798" y="113" data-i18n="monolith.regionalServices">Regional services</text>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="130" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/cognito.svg" x="808" y="135" width="18" height="18"/><text class="node-title" x="836" y="149" data-i18n="monolith.cognito">Cognito</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="164" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/secrets-manager.svg" x="808" y="169" width="18" height="18"/><text class="node-title" x="836" y="183" data-i18n="monolith.secrets">Secrets Manager</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="198" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/cloudwatch.svg" x="808" y="203" width="18" height="18"/><text class="node-title" x="836" y="217" data-i18n="monolith.cloudwatch">CloudWatch</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="232" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/s3.svg" x="808" y="237" width="18" height="18"/><text class="node-title" x="836" y="251" data-i18n="monolith.s3">S3 files</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="266" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="808" y="271" width="18" height="18"/><text class="node-title" x="836" y="285" data-i18n="monolith.sqs">SQS</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="300" width="307" height="28" rx="7"/><image class="service-icon-svg service-icon-custom" href="assets/icons/textract.svg?v=2" x="808" y="305" width="18" height="18"/><text class="node-title" x="836" y="319" data-i18n="monolith.textract">Textract</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="334" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/sns.svg?v=2" x="808" y="339" width="18" height="18"/><text class="node-title" x="836" y="353" data-i18n="monolith.sns">SNS</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="368" width="307" height="28" rx="7"/><image class="service-icon-svg service-icon-custom" href="assets/icons/ses.svg?v=2" x="808" y="373" width="18" height="18"/><text class="node-title" x="836" y="387" data-i18n="monolith.ses">SES</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="402" width="307" height="28" rx="7"/><image class="service-icon-svg service-icon-custom" href="assets/icons/xray.svg?v=2" x="808" y="407" width="18" height="18"/><text class="node-title" x="836" y="421" data-i18n="monolith.xray">AWS X-Ray</text></g>
+          <g class="diagram-node"><rect class="node-surface" x="798" y="436" width="307" height="28" rx="7"/><image class="service-icon-svg" href="pages/monolith/icons/budgets.svg" x="808" y="441" width="18" height="18"/><text class="node-title" x="836" y="455" data-i18n="monolith.budgets">Budgets</text></g>
+
+          <rect class="release-lane" x="22" y="550" width="1116" height="204" rx="14"/>
+          <text class="boundary-label" x="44" y="578" data-i18n="monolith.releaseTitle">CI/CD and task DNS sync</text>
+          <path class="wire wire-release" d="M185 654H210" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release" d="M350 654H375" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release" d="M515 654H540" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release" d="M680 654H705" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release" d="M845 654H870" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release" d="M1000 654H1025" marker-end="url(#mono-arrow-release)"/>
+          <path class="wire wire-release wire-dashed" d="M610 610H760V175H640V233" marker-end="url(#mono-arrow-release)"/>
+          <g class="diagram-node">
+            <rect class="node-surface" x="45" y="610" width="140" height="86" rx="9"/>
+            <text class="node-title" x="59" y="640" data-i18n="monolith.github">GitHub Actions</text>
+            <text class="node-subtitle" x="59" y="664" data-i18n="monolith.githubRole">Push, CI, deploy</text>
+          </g>
+          <g class="diagram-node service-security">
+            <rect class="node-surface" x="210" y="610" width="140" height="86" rx="9"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/iam.svg" x="224" y="620" width="18" height="18"/>
+            <text class="node-title" x="248" y="636" data-i18n="monolith.oidc">IAM OIDC</text>
+            <text class="node-subtitle" x="224" y="664" data-i18n="monolith.oidcRole">Scoped role</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="375" y="610" width="140" height="86" rx="9"/>
+            <text class="node-title" x="389" y="640" data-i18n="monolith.ecr">Amazon ECR</text>
+            <text class="node-subtitle" x="389" y="664" data-i18n="monolith.ecrRole">Image, commit SHA</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="540" y="610" width="140" height="86" rx="9"/>
+            <text class="node-title" x="554" y="640" data-i18n="monolith.ecs">ECS cluster</text>
+            <text class="node-subtitle" x="554" y="664" data-i18n="monolith.ecsRole">Fargate service</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="705" y="610" width="140" height="86" rx="9"/>
+            <text class="node-title" x="719" y="640" data-i18n="monolith.eventbridge">EventBridge</text>
+            <text class="node-subtitle" x="719" y="664" data-i18n="monolith.eventbridgeRole">RUNNING event</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="870" y="610" width="130" height="86" rx="9"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="880" y="619" width="18" height="18"/>
+            <text class="node-title" x="904" y="633" data-i18n="monolith.dnsLambda">DNS Lambda</text>
+            <text class="node-subtitle" x="880" y="664" data-i18n="monolith.dnsLambdaRole">Update A record</text>
+          </g>
+          <g class="diagram-node">
+            <rect class="node-surface" x="1025" y="610" width="97" height="86" rx="9"/>
+            <image class="service-icon-svg" href="pages/monolith/icons/cloudflare-brand.svg" x="1035" y="619" width="18" height="18"/>
+            <text class="node-title" x="1059" y="633" data-i18n="monolith.dns">Cloudflare</text>
+            <text class="node-subtitle" x="1035" y="664" data-i18n="monolith.dnsRole">DNS</text>
+          </g>
+        </svg>
+      </div>
+
+      <section class="sequence-section" aria-labelledby="ocr-heading">
+        <div class="sequence-heading">
+          <div><h3 id="ocr-heading" data-i18n="monolith.ocrTitle">Receipt OCR with S3 and Textract</h3></div>
+        </div>
+        <ol class="sequence-list" aria-label="Receipt OCR steps" data-i18n-aria="a11y.ocrSteps">
+          <li><span class="sequence-number">1</span><div><strong data-i18n="monolith.ocr1Title">Upload</strong><p data-i18n="monolith.ocr1">ECS stores the receipt image in private S3.</p></div></li>
+          <li><span class="sequence-number">2</span><div><strong data-i18n="monolith.ocr2Title">Queue request</strong><p data-i18n="monolith.ocr2">The app sends its receipt ID to encrypted SQS.</p></div></li>
+          <li><span class="sequence-number">3</span><div><strong data-i18n="monolith.ocr3Title">Start analysis</strong><p data-i18n="monolith.ocr3">A worker starts asynchronous expense analysis.</p></div></li>
+          <li><span class="sequence-number">4</span><div><strong data-i18n="monolith.ocr4Title">Analyze</strong><p data-i18n="monolith.ocr4">Textract reads the object from S3.</p></div></li>
+          <li><span class="sequence-number">5</span><div><strong data-i18n="monolith.ocr5Title">Notify</strong><p data-i18n="monolith.ocr5">SNS delivers completion to the results queue.</p></div></li>
+          <li><span class="sequence-number">6</span><div><strong data-i18n="monolith.ocr6Title">Save result</strong><p data-i18n="monolith.ocr6">ECS stores extracted fields for review.</p></div></li>
+        </ol>
+      </section>
+    </section>
+
+    <section id="panel-serverless" class="architecture-panel" role="tabpanel" aria-labelledby="tab-serverless" data-panel="serverless" data-serverless-mode="diagram" hidden>
+      <div class="diagram-heading inventory-heading">
+        <div>
+          <h2 data-i18n="inventory.heading">Serverless Lambda architecture</h2>
+          <p class="inventory-count" data-i18n="inventory.count">34 repository entrypoints</p>
+        </div>
+        <ul class="status-legend" aria-label="Inventory status" data-i18n-aria="a11y.inventoryStatus">
+          <li><span class="status-chip badge-verified" data-i18n="status.verified">Verified</span></li>
+          <li><span class="status-chip badge-pending" data-i18n="status.pending">Pending</span></li>
+        </ul>
+      </div>
+
+      <div class="serverless-view-controls" role="group" aria-label="Serverless view" data-i18n-aria="a11y.serverlessView">
+        <button type="button" class="serverless-view-button" data-serverless-view="diagram" aria-pressed="true" data-i18n="serverlessView.diagram">Diagram</button>
+        <button type="button" class="serverless-view-button" data-serverless-view="table" aria-pressed="false" data-i18n="serverlessView.table">Table</button>
+        <button type="button" class="serverless-view-button" data-serverless-view="both" aria-pressed="false" data-i18n="serverlessView.both">Both</button>
+      </div>
+
+      <section class="serverless-diagram-section" data-serverless-content="diagram" aria-labelledby="serverless-diagram-heading">
+        <div class="diagram-heading">
+          <h3 id="serverless-diagram-heading" data-i18n="serverless.diagramTitle">Serverless runtime and integrations</h3>
+          <ul class="legend" aria-label="Diagram legend" data-i18n-aria="a11y.legend">
+            <li><span class="legend-line legend-http"></span><span data-i18n="serverless.legendHttp">HTTPS and API routes</span></li>
+            <li><span class="legend-line legend-async"></span><span data-i18n="serverless.legendAsync">Async events, queues and DLQs</span></li>
+            <li><span class="legend-line legend-data"></span><span data-i18n="serverless.legendData">PostgreSQL via Supavisor</span></li>
+            <li><span class="legend-line legend-external"></span><span data-i18n="serverless.legendExternal">External integration</span></li>
+          </ul>
+        </div>
+        <div class="diagram-frame" role="region" aria-label="Serverless architecture diagram" data-i18n-aria="a11y.serverlessDiagram">
+          <svg class="architecture-svg serverless-svg" viewBox="0 0 1440 1220" role="img" aria-labelledby="serverless-svg-title serverless-svg-desc">
+            <title id="serverless-svg-title" data-i18n="serverless.svgTitle">BFlow Serverless runtime</title>
+            <desc id="serverless-svg-desc" data-i18n="serverless.svgDesc">Web and mobile clients call API Gateway. A Cognito JWT Lambda authorizer protects routes; legal routes and selected session routes are public. Read and write Lambda domains use Supavisor for PostgreSQL. Subscription writes call Polar outbound; signed Polar webhooks enter through a Lambda Function URL and are deduplicated. EventBridge schedules remain disabled pending cutover, and SQS queues route failed messages to explicit DLQs.</desc>
+            <defs>
+              <marker id="serverless-arrow-http" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+              <marker id="serverless-arrow-async" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+              <marker id="serverless-arrow-external" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+              <marker id="serverless-arrow-data" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker>
+            </defs>
+
+            <rect class="serverless-lane" x="22" y="22" width="1396" height="320" rx="13"/>
+            <text class="lane-title" x="42" y="50" data-i18n="serverless.apiPlane">HTTP API and identity</text>
+
+            <path class="wire wire-app" d="M202 183H245" marker-end="url(#serverless-arrow-http)"/>
+            <path class="wire wire-app" d="M423 160H450V109H478" marker-end="url(#serverless-arrow-http)"/>
+            <path class="wire wire-app" d="M423 190H710" marker-end="url(#serverless-arrow-http)"/>
+            <path class="wire wire-app" d="M583 226V150" marker-end="url(#serverless-arrow-http)"/>
+            <text class="wire-label wire-label-app" x="591" y="192" data-i18n="serverless.jwksFlow">JWKS</text>
+
+            <g class="diagram-node node-verified external-node"><rect class="node-surface" x="42" y="145" width="160" height="76" rx="10"/><text class="node-title" x="58" y="176" data-i18n="serverless.clients">Web and mobile</text><text class="node-subtitle" x="58" y="199" data-i18n="serverless.clientsRole">HTTPS clients</text></g>
+            <g class="diagram-node node-verified service-network"><rect class="node-surface" x="245" y="145" width="178" height="76" rx="10"/><image class="service-icon-svg" href="assets/icons/api-gateway.svg?v=2" x="259" y="156" width="18" height="18"/><text class="node-title" x="284" y="173" data-i18n="serverless.apiGateway">API Gateway</text><text class="node-subtitle" x="259" y="199" data-i18n="serverless.apiGatewayRole">HTTP API</text></g>
+            <g class="diagram-node node-pending service-compute"><rect class="node-surface" x="478" y="68" width="210" height="82" rx="10"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="492" y="80" width="18" height="18"/><text class="node-title" x="518" y="97">bflow-authz</text><text class="node-subtitle" x="492" y="121" data-i18n="serverless.authMechanism">Cookie or Bearer JWT</text><text class="node-subtitle" x="492" y="138" data-i18n="serverless.authorizerRole">Cognito JWT authorizer</text></g>
+            <g class="diagram-node external-node"><rect class="node-surface" x="478" y="226" width="210" height="72" rx="10"/><image class="service-icon-svg" href="pages/monolith/icons/cognito.svg" x="492" y="238" width="18" height="18"/><text class="node-title" x="518" y="255" data-i18n="monolith.cognito">Amazon Cognito</text><text class="node-subtitle" x="492" y="279" data-i18n="serverless.cognitoKeys">Issuer JWKS</text></g>
+
+            <rect class="domain-boundary" x="710" y="55" width="690" height="265" rx="12"/>
+            <text class="lane-title" x="730" y="82" data-i18n="serverless.domainGroup">API Lambda domains</text>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="730" y="98" width="210" height="205" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="744" y="108" width="17" height="17"/><text class="node-title" x="768" y="122" data-i18n="serverless.publicGroup">Public and session routes</text><text class="function-name" x="744" y="153">bflow-legal</text><text class="domain-list" x="744" y="168" data-i18n="serverless.apiLegalRoutes">GET legal documents  NONE</text><line class="domain-divider" x1="744" y1="177" x2="926" y2="177"/><text class="function-name" x="744" y="194">bflow-contact</text><text class="domain-list" x="744" y="209" data-i18n="serverless.apiContactRoutes">POST contact  CUSTOM</text><line class="domain-divider" x1="744" y1="218" x2="926" y2="218"/><text class="function-name" x="744" y="235">bflow-auth</text><text class="domain-list" x="744" y="251" data-i18n="serverless.apiAuthSessionRoutes">Session/password  CUSTOM</text><text class="domain-list" x="744" y="269" data-i18n="serverless.apiAuthRestoreRoutes">Restore/logout  NONE</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="955" y="98" width="225" height="205" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="969" y="108" width="17" height="17"/><text class="node-title" x="993" y="122" data-i18n="serverless.readGroup">Read API functions</text><text class="node-subtitle" x="969" y="145" data-i18n="serverless.readRoutes">CUSTOM by default; plans are public</text><text class="domain-list" x="969" y="169">bflow-dashboard  /  bflow-wallets</text><text class="domain-list" x="969" y="190">bflow-transactions  /  bflow-transfers</text><text class="domain-list" x="969" y="211">bflow-plans  /  bflow-budgets</text><text class="domain-list" x="969" y="232">bflow-categories  /  bflow-notifications</text><text class="domain-list" x="969" y="253">bflow-users  /  bflow-files  /  bflow-receipts</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="1195" y="82" width="195" height="226" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="1209" y="91" width="17" height="17"/><text class="node-title" x="1233" y="105" data-i18n="serverless.writeGroup">Write API functions</text><text class="node-subtitle" x="1209" y="128" data-i18n="serverless.writeRoutes">CUSTOM; Gmail callback is public</text><text class="domain-list" x="1209" y="153">bflow-categories-write</text><text class="domain-list" x="1209" y="171">bflow-budgets-write</text><text class="domain-list" x="1209" y="189">bflow-wallets-write</text><text class="domain-list" x="1209" y="207">bflow-incomes-write</text><text class="domain-list" x="1209" y="225">bflow-expenses-write</text><text class="domain-list" x="1209" y="243">bflow-transfers-write</text><text class="domain-list" x="1209" y="261">bflow-recurring-crud</text><text class="domain-list" x="1209" y="279">bflow-subscriptions-write</text><text class="domain-list" x="1209" y="297">bflow-gmail-write</text></g>
+
+            <rect class="serverless-lane" x="22" y="362" width="1396" height="286" rx="13"/>
+            <text class="lane-title" x="42" y="390" data-i18n="serverless.polarBand">Polar subscriptions and webhook</text>
+            <path class="wire wire-app" d="M1292 308V432" marker-end="url(#serverless-arrow-http)"/>
+            <text class="wire-label wire-label-app" x="1282" y="365" text-anchor="end" data-i18n="serverless.polarCaller">Caller: bflow-subscriptions-write</text>
+            <text class="wire-label wire-label-app" x="1282" y="382" text-anchor="end" data-i18n="serverless.polarApi">Outbound API: checkout, portal, cancel</text>
+            <path class="wire wire-external" d="M1190 472H1070" marker-end="url(#serverless-arrow-external)"/>
+            <text class="wire-label" x="1075" y="458" data-i18n="serverless.signedWebhook">Signed webhook POST</text>
+            <path class="wire wire-external" d="M850 472H800" marker-end="url(#serverless-arrow-external)"/>
+            <text class="wire-label" x="802" y="458" data-i18n="serverless.invoke">Invoke</text>
+            <path class="wire wire-data" d="M690 516V536H1010V560" marker-end="url(#serverless-arrow-data)"/>
+            <path class="wire wire-data" d="M1118 320V540H1060V560" marker-end="url(#serverless-arrow-data)"/>
+            <text class="wire-label wire-label-data" x="1127" y="532" data-i18n="serverless.dbConnection">PostgreSQL pooled connection</text>
+            <path class="wire wire-data" d="M1170 606H1200" marker-end="url(#serverless-arrow-data)"/>
+
+            <g class="diagram-node node-verified external-node"><rect class="node-surface" x="1190" y="432" width="210" height="82" rx="10"/><text class="node-title" x="1208" y="463" data-i18n="serverless.polar">Polar</text><text class="node-subtitle" x="1208" y="487" data-i18n="serverless.polarRole">Subscription API</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="850" y="432" width="220" height="82" rx="10"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="864" y="443" width="18" height="18"/><text class="node-title" x="889" y="460" data-i18n="serverless.functionUrl">Lambda Function URL</text><text class="node-subtitle" x="864" y="486" data-i18n="serverless.signedWebhook">Signed webhook</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="580" y="432" width="220" height="84" rx="10"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="594" y="443" width="18" height="18"/><text class="node-title" x="619" y="460" data-i18n="serverless.webhookLambda">bflow-subscription-webhooks</text><text class="node-subtitle" x="594" y="482" data-i18n="serverless.webhookVerify">HMAC signature and 5 min timestamp</text><text class="node-subtitle" x="594" y="501" data-i18n="serverless.webhookIdempotency">Webhook ID dedupe in PostgreSQL transaction</text></g>
+            <g class="diagram-node node-shared external-node"><rect class="node-surface" x="950" y="560" width="220" height="92" rx="10"/><text class="node-title" x="968" y="591" data-i18n="serverless.dbPooler">Supavisor pooler</text><text class="node-subtitle" x="968" y="615" data-i18n="serverless.dbPoolRole">TLS; pgxpool per Lambda, max 1 by default</text></g>
+            <g class="diagram-node node-shared external-node"><rect class="node-surface" x="1200" y="560" width="200" height="92" rx="10"/><image class="service-icon-svg service-icon-custom" href="assets/icons/supabase.svg?v=2" x="1214" y="571" width="18" height="18"/><text class="node-title" x="1239" y="588" data-i18n="serverless.supabase">Supabase</text><text class="node-subtitle" x="1214" y="615" data-i18n="serverless.postgres">PostgreSQL</text></g>
+
+            <rect class="serverless-lane" x="22" y="674" width="1396" height="178" rx="13"/>
+            <text class="lane-title" x="42" y="703" data-i18n="serverless.jobBand">Scheduled Lambda jobs</text>
+            <path class="wire wire-async" d="M185 759H200" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M530 759H545" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M875 759H890" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M1220 759H1235" marker-end="url(#serverless-arrow-async)"/>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="40" y="716" width="145" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/eventbridge.svg" x="51" y="726" width="16" height="16"/><text class="node-title" x="73" y="740">EventBridge</text><text class="node-subtitle" x="51" y="760" data-i18n="serverless.eventBridgeRules2">Scheduler / 2 rules</text><rect class="state-badge" x="51" y="771" width="72" height="17" rx="8"/><text class="state-badge-text" x="60" y="783" data-i18n="serverless.disabled">DISABLED</text></g>
+            <g class="diagram-node node-pending service-compute"><rect class="node-surface" x="200" y="716" width="155" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="211" y="726" width="16" height="16"/><text class="node-title job-name" x="233" y="740">bflow-gmail-jobs</text><text class="node-subtitle" x="211" y="766" data-i18n="serverless.jobGmailDesc">Auto-sync and OAuth cleanup</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="385" y="716" width="145" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/eventbridge.svg" x="396" y="726" width="16" height="16"/><text class="node-title" x="418" y="740">EventBridge</text><text class="node-subtitle" x="396" y="760" data-i18n="serverless.eventBridgeRules4">Scheduler / 4 rules</text><rect class="state-badge" x="396" y="771" width="72" height="17" rx="8"/><text class="state-badge-text" x="405" y="783" data-i18n="serverless.disabled">DISABLED</text></g>
+            <g class="diagram-node node-pending service-compute"><rect class="node-surface" x="545" y="716" width="155" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="556" y="726" width="16" height="16"/><text class="node-title job-name" x="578" y="740">bflow-maintenance</text><text class="node-subtitle" x="556" y="766" data-i18n="serverless.jobMaintenanceDesc">Idempotency and cleanup</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="730" y="716" width="145" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/eventbridge.svg" x="741" y="726" width="16" height="16"/><text class="node-title" x="763" y="740">EventBridge</text><text class="node-subtitle" x="741" y="760" data-i18n="serverless.eventBridgeRules1">Scheduler / 1 rule</text><rect class="state-badge" x="741" y="771" width="72" height="17" rx="8"/><text class="state-badge-text" x="750" y="783" data-i18n="serverless.disabled">DISABLED</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="890" y="716" width="155" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="901" y="726" width="16" height="16"/><text class="node-title job-name" x="923" y="740">bflow-recurring</text><text class="node-subtitle" x="901" y="766" data-i18n="serverless.jobRecurringDesc">Due transactions</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="1075" y="716" width="145" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/eventbridge.svg" x="1086" y="726" width="16" height="16"/><text class="node-title" x="1108" y="740">EventBridge</text><text class="node-subtitle" x="1086" y="760" data-i18n="serverless.eventBridgeRules3">Scheduler / 3 rules</text><rect class="state-badge" x="1086" y="771" width="72" height="17" rx="8"/><text class="state-badge-text" x="1095" y="783" data-i18n="serverless.disabled">DISABLED</text></g>
+            <g class="diagram-node node-verified service-compute"><rect class="node-surface" x="1235" y="716" width="155" height="86" rx="9"/><image class="service-icon-svg" href="pages/monolith/icons/lambda.svg" x="1246" y="726" width="16" height="16"/><text class="node-title job-name" x="1258" y="740">bflow-subscriptions-jobs</text><text class="node-subtitle" x="1246" y="766" data-i18n="serverless.jobSubscriptionsDesc">Overdue and reminders</text></g>
+            <text class="schedule-footnote" x="42" y="827" data-i18n="serverless.scheduleCutover">DISABLED pending migration and cutover.</text>
+
+            <rect class="serverless-lane" x="22" y="875" width="1396" height="325" rx="13"/>
+            <text class="lane-title" x="42" y="904" data-i18n="serverless.queueBand">SQS delivery and dead-letter queues</text>
+            <rect class="domain-boundary" x="32" y="920" width="448" height="264" rx="11"/>
+            <rect class="domain-boundary" x="496" y="920" width="448" height="264" rx="11"/>
+            <rect class="domain-boundary" x="960" y="920" width="448" height="264" rx="11"/>
+            <text class="subdomain-title" x="50" y="947" data-i18n="serverless.gmailQueueGroup">Gmail processing</text>
+            <text class="subdomain-title" x="514" y="947" data-i18n="serverless.ocrQueueGroup">Receipt OCR</text>
+            <text class="subdomain-title" x="978" y="947" data-i18n="serverless.subscriptionQueueGroup">Subscription reminders</text>
+
+            <path class="wire wire-async" d="M288 1012H315" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M288 1122H315" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M752 1012H779" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M752 1122H779" marker-end="url(#serverless-arrow-async)"/>
+            <path class="wire wire-async" d="M1216 1056H1243" marker-end="url(#serverless-arrow-async)"/>
+
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="46" y="966" width="242" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="57" y="975" width="15" height="15"/><text class="queue-name" x="77" y="988">bflow-gmail-auto-sync.fifo</text><text class="queue-detail" x="57" y="1007"><tspan data-i18n="serverless.queueConsumer">Consumer</tspan>: bflow-gmail-auto-sync</text><rect class="queue-badge" x="57" y="1020" width="53" height="18" rx="8"/><text class="queue-badge-label" x="62" y="1032" data-i18n="serverless.badgeVis900">Vis 900s</text><rect class="queue-badge" x="115" y="1020" width="50" height="18" rx="8"/><text class="queue-badge-label" x="120" y="1032" data-i18n="serverless.badgeBatch1">Batch 1</text><rect class="queue-badge" x="170" y="1020" width="46" height="18" rx="8"/><text class="queue-badge-label" x="175" y="1032" data-i18n="serverless.badgeMax5">Max 5</text><rect class="queue-badge" x="221" y="1020" width="58" height="18" rx="8"/><text class="queue-badge-label" x="226" y="1032" data-i18n="serverless.badgeRetry5">Retry 5</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="315" y="966" width="150" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="325" y="975" width="15" height="15"/><text class="queue-name" x="344" y="987"><tspan>bflow-gmail-auto-sync-</tspan><tspan x="325" dy="13">dlq.fifo</tspan></text><rect class="queue-badge" x="325" y="1031" width="68" height="18" rx="8"/><text class="queue-badge-label" x="333" y="1043" data-i18n="serverless.badge14d">14d</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="46" y="1076" width="242" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="57" y="1085" width="15" height="15"/><text class="queue-name" x="77" y="1098">bflow-gmail-imports</text><text class="queue-detail" x="57" y="1117"><tspan data-i18n="serverless.queueConsumer">Consumer</tspan>: bflow-gmail-import</text><rect class="queue-badge" x="57" y="1130" width="53" height="18" rx="8"/><text class="queue-badge-label" x="62" y="1142" data-i18n="serverless.badgeVis900">Vis 900s</text><rect class="queue-badge" x="115" y="1130" width="50" height="18" rx="8"/><text class="queue-badge-label" x="120" y="1142" data-i18n="serverless.badgeBatch5">Batch 5</text><rect class="queue-badge" x="170" y="1130" width="46" height="18" rx="8"/><text class="queue-badge-label" x="175" y="1142" data-i18n="serverless.badgeMax5">Max 5</text><rect class="queue-badge" x="221" y="1130" width="58" height="18" rx="8"/><text class="queue-badge-label" x="226" y="1142" data-i18n="serverless.badgeRetry5">Retry 5</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="315" y="1076" width="150" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="325" y="1085" width="15" height="15"/><text class="queue-name" x="344" y="1098">bflow-gmail-imports-dlq</text><rect class="queue-badge" x="325" y="1130" width="68" height="18" rx="8"/><text class="queue-badge-label" x="333" y="1142" data-i18n="serverless.badge14d">14d</text></g>
+
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="510" y="966" width="242" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="521" y="975" width="15" height="15"/><text class="queue-name" x="541" y="988">bflow-receipt-ocr-requests</text><text class="queue-detail" x="521" y="1007"><tspan data-i18n="serverless.queueConsumer">Consumer</tspan>: bflow-receipt-ocr-request</text><rect class="queue-badge" x="521" y="1020" width="60" height="18" rx="8"/><text class="queue-badge-label" x="527" y="1032" data-i18n="serverless.badgeVis180">Vis 180s</text><rect class="queue-badge" x="586" y="1020" width="58" height="18" rx="8"/><text class="queue-badge-label" x="592" y="1032" data-i18n="serverless.badgeBatch5">Batch 5</text><rect class="queue-badge" x="649" y="1020" width="72" height="18" rx="8"/><text class="queue-badge-label" x="655" y="1032" data-i18n="serverless.badgeRetry5">Retry 5</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="779" y="966" width="150" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="789" y="975" width="15" height="15"/><text class="queue-name" x="808" y="987"><tspan>bflow-receipt-ocr-</tspan><tspan x="789" dy="13">requests-dlq</tspan></text><rect class="queue-badge" x="789" y="1031" width="68" height="18" rx="8"/><text class="queue-badge-label" x="797" y="1043" data-i18n="serverless.badge14d">14d</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="510" y="1076" width="242" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="521" y="1085" width="15" height="15"/><text class="queue-name" x="541" y="1098">bflow-receipt-ocr-results</text><text class="queue-detail" x="521" y="1117"><tspan data-i18n="serverless.queueConsumer">Consumer</tspan>: bflow-receipt-ocr-result</text><rect class="queue-badge" x="521" y="1130" width="60" height="18" rx="8"/><text class="queue-badge-label" x="527" y="1142" data-i18n="serverless.badgeVis360">Vis 360s</text><rect class="queue-badge" x="586" y="1130" width="58" height="18" rx="8"/><text class="queue-badge-label" x="592" y="1142" data-i18n="serverless.badgeBatch2">Batch 2</text><rect class="queue-badge" x="649" y="1130" width="72" height="18" rx="8"/><text class="queue-badge-label" x="655" y="1142" data-i18n="serverless.badgeRetry5">Retry 5</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="779" y="1076" width="150" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="789" y="1085" width="15" height="15"/><text class="queue-name" x="808" y="1097"><tspan>bflow-receipt-ocr-</tspan><tspan x="789" dy="13">results-dlq</tspan></text><rect class="queue-badge" x="789" y="1140" width="68" height="18" rx="8"/><text class="queue-badge-label" x="797" y="1152" data-i18n="serverless.badge14d">14d</text></g>
+
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="974" y="1012" width="242" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="985" y="1021" width="15" height="15"/><text class="queue-name" x="1005" y="1034">bflow-subscription-renewal-reminders.fifo</text><text class="queue-detail" x="985" y="1053"><tspan data-i18n="serverless.queueConsumer">Consumer</tspan>: bflow-subscription-reminders</text><rect class="queue-badge" x="985" y="1066" width="60" height="18" rx="8"/><text class="queue-badge-label" x="991" y="1078" data-i18n="serverless.badgeVis180">Vis 180s</text><rect class="queue-badge" x="1050" y="1066" width="50" height="18" rx="8"/><text class="queue-badge-label" x="1055" y="1078" data-i18n="serverless.badgeBatch1">Batch 1</text><rect class="queue-badge" x="1105" y="1066" width="46" height="18" rx="8"/><text class="queue-badge-label" x="1110" y="1078" data-i18n="serverless.badgeMax5">Max 5</text><rect class="queue-badge" x="1156" y="1066" width="58" height="18" rx="8"/><text class="queue-badge-label" x="1161" y="1078" data-i18n="serverless.badgeRetry5">Retry 5</text></g>
+            <g class="diagram-node node-pending service-network"><rect class="node-surface" x="1243" y="1012" width="150" height="92" rx="8"/><image class="service-icon-svg" href="pages/monolith/icons/sqs.svg?v=2" x="1253" y="1021" width="15" height="15"/><text class="queue-name" x="1272" y="1033"><tspan>bflow-subscription-</tspan><tspan x="1253" dy="13">renewal-reminders-</tspan><tspan x="1253" dy="13">dlq.fifo</tspan></text><rect class="queue-badge" x="1253" y="1074" width="68" height="18" rx="8"/><text class="queue-badge-label" x="1261" y="1086" data-i18n="serverless.badge14d">14d</text></g>
+          </svg>
+        </div>
+        <p class="diagram-audit-note" data-i18n="serverless.authGranularity">Keep bflow-auth isolated for session handling and bflow-contact for SES permissions. Keep bflow-legal with public read-only routes; do not merge it into protected read/write domains.</p>
+        <p class="polar-note" data-i18n="serverless.polarHistory">Polar handles subscriptions and webhooks; it replaced the retired Wompi integration.</p>
+
+        <div class="serverless-operations">
+          <section class="operations-panel" aria-labelledby="schedule-details-heading">
+            <h4 id="schedule-details-heading" data-i18n="serverless.scheduleDetails">EventBridge Scheduler schedules</h4>
+            <p class="operations-note" data-i18n="serverless.scheduleStateNote">Cadences declared in Terraform; every schedule is DISABLED.</p>
+            <table class="technical-table schedule-table">
+              <thead><tr>
+                <th scope="col" data-i18n="serverless.scheduleColLambda">Lambda</th>
+                <th scope="col" data-i18n="serverless.scheduleColJob">Job</th>
+                <th scope="col" data-i18n="serverless.scheduleColExpression">Schedule expression</th>
+                <th scope="col" data-i18n="serverless.scheduleColTimezone">Timezone / state</th>
+              </tr></thead>
+              <tbody>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-gmail-jobs</code></td><td data-i18n="serverless.jobGmailAuto" data-i18n-label="serverless.scheduleColJob">Dispatch Gmail auto-sync</td><td data-i18n-label="serverless.scheduleColExpression"><code>rate(10 minutes)</code><span class="schedule-human" data-i18n="serverless.whenGmailAuto">Every 10 minutes</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span data-i18n="serverless.rateNoTimezone">Rate-based; no timezone</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-gmail-jobs</code></td><td data-i18n="serverless.jobGmailCleanup" data-i18n-label="serverless.scheduleColJob">Clean expired Gmail OAuth state</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(20 3 * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenGmailCleanup">Daily at 03:20</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>America/El_Salvador</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-maintenance</code></td><td data-i18n="serverless.jobIdempotency" data-i18n-label="serverless.scheduleColJob">Delete expired idempotency keys</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0 0/4 * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenIdempotency">Every 4 hours starting at 00:00 UTC</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>UTC</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-maintenance</code></td><td data-i18n="serverless.jobWalletInvite" data-i18n-label="serverless.scheduleColJob">Expire wallet invitations</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0/12 * * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenWalletInvite">Every 12 minutes (UTC)</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>UTC</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-maintenance</code></td><td data-i18n="serverless.jobStoredFiles" data-i18n-label="serverless.scheduleColJob">Delete unreferenced stored files</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0 0/12 * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenStoredFiles">Daily at 00:00 and 12:00 UTC</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>UTC</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-maintenance</code></td><td data-i18n="serverless.jobHardDelete" data-i18n-label="serverless.scheduleColJob">Hard-delete eligible accounts</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0 3 * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenHardDelete">Daily at 03:00 UTC</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>UTC</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-recurring</code></td><td data-i18n="serverless.jobRecurring" data-i18n-label="serverless.scheduleColJob">Execute due recurring transactions</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0/5 * * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenRecurring">Every 5 minutes (UTC)</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>UTC</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-subscriptions-jobs</code></td><td data-i18n="serverless.jobFlagOverdue" data-i18n-label="serverless.scheduleColJob">Flag overdue subscriptions</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0/15 * * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenEvery15Local">Every 15 minutes (El Salvador)</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>America/El_Salvador</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-subscriptions-jobs</code></td><td data-i18n="serverless.jobRenewalReminders" data-i18n-label="serverless.scheduleColJob">Send renewal reminders</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(30 6 * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenRenewalReminders">Daily at 06:30 (El Salvador)</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>America/El_Salvador</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+                <tr><td data-i18n-label="serverless.scheduleColLambda"><code>bflow-subscriptions-jobs</code></td><td data-i18n="serverless.jobReconcilePolar" data-i18n-label="serverless.scheduleColJob">Reconcile pending Polar checkout</td><td data-i18n-label="serverless.scheduleColExpression"><code>cron(0/15 * * * ? *)</code><span class="schedule-human" data-i18n="serverless.whenEvery15Local">Every 15 minutes (El Salvador)</span></td><td data-i18n-label="serverless.scheduleColTimezone"><span>America/El_Salvador</span><span class="state-disabled" data-i18n="serverless.disabled">Disabled</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="operations-panel" aria-labelledby="queue-details-heading">
+            <h4 id="queue-details-heading" data-i18n="serverless.queueDetails">SQS event source mappings</h4>
+            <table class="technical-table queue-table">
+              <thead><tr>
+                <th scope="col" data-i18n="serverless.queueColName">Queue</th>
+                <th scope="col" data-i18n="serverless.queueColConsumer">Consumer Lambda</th>
+                <th scope="col" data-i18n="serverless.queueColPolicy">Delivery and retry</th>
+              </tr></thead>
+              <tbody>
+                <tr><td data-i18n-label="serverless.queueColName"><code>bflow-gmail-auto-sync.fifo</code></td><td data-i18n-label="serverless.queueColConsumer"><code>bflow-gmail-auto-sync</code></td><td data-i18n="serverless.queueGmailAutoPolicy" data-i18n-label="serverless.queueColPolicy">FIFO; visibility 900 s; DLQ after 5 receives; batch 1; max concurrency 5; retention 14 d.</td></tr>
+                <tr><td data-i18n-label="serverless.queueColName"><code>bflow-gmail-imports</code></td><td data-i18n-label="serverless.queueColConsumer"><code>bflow-gmail-import</code></td><td data-i18n="serverless.queueGmailImportPolicy" data-i18n-label="serverless.queueColPolicy">Standard; visibility 900 s; DLQ after 5 receives; batch 5; max concurrency 5; retention 14 d.</td></tr>
+                <tr><td data-i18n-label="serverless.queueColName"><code>bflow-receipt-ocr-requests</code></td><td data-i18n-label="serverless.queueColConsumer"><code>bflow-receipt-ocr-request</code></td><td data-i18n="serverless.queueOcrRequestPolicy" data-i18n-label="serverless.queueColPolicy">Visibility 180 s; DLQ after 5 receives; batch 5; batching window 2 s.</td></tr>
+                <tr><td data-i18n-label="serverless.queueColName"><code>bflow-receipt-ocr-results</code></td><td data-i18n-label="serverless.queueColConsumer"><code>bflow-receipt-ocr-result</code></td><td data-i18n="serverless.queueOcrResultPolicy" data-i18n-label="serverless.queueColPolicy">Visibility 360 s; DLQ after 5 receives; batch 2; batching window 2 s.</td></tr>
+                <tr><td data-i18n-label="serverless.queueColName"><code>bflow-subscription-renewal-reminders.fifo</code></td><td data-i18n-label="serverless.queueColConsumer"><code>bflow-subscription-reminders</code></td><td data-i18n="serverless.queueRenewalPolicy" data-i18n-label="serverless.queueColPolicy">FIFO; visibility 180 s; DLQ after 5 receives; batch 1; max concurrency 5; retention 14 d.</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+
+      <section class="inventory-section" data-serverless-content="table" aria-labelledby="inventory-table-heading">
+        <div class="inventory-toolbar">
+          <h3 id="inventory-table-heading" data-i18n="inventory.tableTitle">Lambda entrypoints</h3>
+          <div class="inventory-filters">
+            <label><span data-i18n="inventory.filterStatus">Status</span>
+              <select id="inventory-status-filter" aria-label="Filter by status" data-i18n-aria="inventory.filterStatus"><option value="all" data-i18n="inventory.filterAll">All</option><option value="verified" data-i18n="status.verified">Verified</option><option value="pending" data-i18n="status.pending">Pending</option></select>
+            </label>
+            <label><span data-i18n="inventory.filterTrigger">Trigger</span>
+              <select id="inventory-trigger-filter" aria-label="Filter by trigger" data-i18n-aria="inventory.filterTrigger"><option value="all" data-i18n="inventory.filterAll">All</option><option value="http" data-i18n="inventory.triggerHttp">HTTP API</option><option value="url" data-i18n="inventory.triggerUrl">Function URL</option><option value="eventbridge" data-i18n="inventory.triggerEventBridge">EventBridge</option><option value="sqs" data-i18n="inventory.triggerSqs">SQS</option></select>
+            </label>
+            <label class="filter-search"><span data-i18n="inventory.filterSearch">Search</span><input id="inventory-search" type="search" data-i18n-placeholder="inventory.searchPlaceholder" placeholder="Entrypoint, Lambda or scope"></label>
+          </div>
+        </div>
+        <div class="inventory-frame" id="inventory-frame" role="region"
+        aria-label="Serverless Lambda inventory" data-i18n-aria="a11y.serverlessInventory">
+        <table class="lambda-table">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="ascending"><button type="button" class="sort-button" data-sort="entry"><span data-i18n="inventory.colEntry">Entrypoint</span><span class="sort-indicator" aria-hidden="true">↑</span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="lambda"><span data-i18n="inventory.colLambda">Lambda</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="scope"><span data-i18n="inventory.colScope">Scope</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="trigger"><span data-i18n="inventory.colTrigger">Trigger</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort="state"><span data-i18n="inventory.colStatus">Status</span><span class="sort-indicator" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="lambda-inventory-body"></tbody>
+        </table>
+      </div>
+        <p id="inventory-result-count" class="inventory-result-count" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
