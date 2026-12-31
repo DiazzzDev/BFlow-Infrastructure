@@ -1,0 +1,49 @@
+framework:
+  - terraform
+  - dockerfile
+  - github_actions
+compact: true
+quiet: true
+soft-fail: false
+skip-download: true
+
+skip-check:
+  # CKV_AWS_49: kms:* is limited to the account root in the receipt SNS key policy; this is the standard key-administration statement for that key.
+  # Review when changing key administrators or introducing delegated KMS administration.
+  - CKV_AWS_49
+
+  # CKV_AWS_111: Textract StartExpenseAnalysis has no resource type in the AWS authorization reference, so IAM requires Resource="*" for that action.
+  # Review if Textract adds resource-level support or the receipt OCR workflow changes.
+  - CKV_AWS_111
+
+  # CKV_AWS_115: Reserved concurrency values remain proposed pending approval and production concurrency/DB capacity data.
+  # Review with Lambda throttles, peak concurrency, and the database connection budget before approving limits.
+  - CKV_AWS_115
+
+  # CKV_AWS_116: Scheduled functions use Scheduler DLQ plus Lambda async failure destinations; SQS workers use queue redrive; synchronous API functions do not need a Lambda DLQ.
+  # Review every invocation source when adding a new async trigger.
+  - CKV_AWS_116
+
+  # CKV_AWS_117: API Gateway, Scheduler, and SQS invocation does not itself require a VPC; VPC attachment is needed only for private network dependencies.
+  # Review before switching any function to a private RDS endpoint or other VPC-only service.
+  - CKV_AWS_117
+
+  # CKV_AWS_50: X-Ray tracing remains a cost/observability rollout decision and was not enabled in this security change.
+  # Review after baseline traces and service costs are agreed.
+  - CKV_AWS_50
+
+  # CKV_AWS_173: Lambda environment variables contain non-secret configuration and parameter/secret identifiers; secret values are fetched from SSM or Secrets Manager.
+  # Review whenever a secret value is added to a Lambda environment or a customer-managed key policy is adopted.
+  - CKV_AWS_173
+
+  # CKV_AWS_272: Current ZIP deployment artifacts are not signed; enforcing validation requires a signed-artifact release pipeline.
+  # Review when the CI release path can sign and verify every deployed package.
+  - CKV_AWS_272
+
+  # CKV_AWS_338: API access logs retain 365 days; application log groups remain shorter to control storage cost.
+  # Review retention by log group against audit requirements and measured CloudWatch cost.
+  - CKV_AWS_338
+
+  # CKV_AWS_145: The MCP artifact bucket uses SSE-S3; it stores deployable code packages, not customer data, and has public access blocked.
+  # Review if package confidentiality or key-separation requirements justify a customer-managed KMS key.
+  - CKV_AWS_145
