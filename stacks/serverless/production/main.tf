@@ -641,7 +641,7 @@ resource "aws_apigatewayv2_api" "read_api" {
 # Semgrep exception reviewed in docs/security-exceptions.md.
 resource "aws_cloudwatch_log_group" "read_api_gateway" { # nosemgrep: terraform.aws.security.aws-cloudwatch-log-group-unencrypted.aws-cloudwatch-log-group-unencrypted
   name              = "/aws/apigateway/bflow-read-api"
-  retention_in_days = 7
+  retention_in_days = 365
   tags              = var.tags
 }
 
