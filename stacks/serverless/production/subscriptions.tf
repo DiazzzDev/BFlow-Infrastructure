@@ -244,6 +244,9 @@ resource "aws_scheduler_schedule" "flag_overdue_subscriptions" {
     arn      = aws_lambda_function.subscription_jobs.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "flag-overdue-subscriptions" } })
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
     retry_policy {
       maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 2
@@ -262,6 +265,9 @@ resource "aws_scheduler_schedule" "send_renewal_reminders" {
     arn      = aws_lambda_function.subscription_jobs.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "send-renewal-reminders" } })
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
     retry_policy {
       maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 2
@@ -280,6 +286,9 @@ resource "aws_scheduler_schedule" "reconcile_pending_subscriptions" {
     arn      = aws_lambda_function.subscription_jobs.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "reconcile-pending-subscriptions" } })
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
     retry_policy {
       maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 2
