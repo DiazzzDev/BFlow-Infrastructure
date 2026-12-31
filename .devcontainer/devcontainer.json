@@ -1,0 +1,30 @@
+{
+  "name": "BFlow Infrastructure",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/terraform:1": {
+      "version": "1.17.3"
+    },
+    "ghcr.io/devcontainers/features/aws-cli:1": {
+      "version": "latest",
+      "verbose": false
+    }
+  },
+  "postCreateCommand": "npm install --global @openai/codex@latest && terraform -version && aws --version && codex --version",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "AWS_REGION": "us-east-1",
+    "AWS_DEFAULT_REGION": "us-east-1"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "AmazonWebServices.aws-toolkit-vscode"
+      ]
+    }
+  }
+}
