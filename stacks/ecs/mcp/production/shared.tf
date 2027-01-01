@@ -31,7 +31,8 @@ data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 
 locals {
-  shared_event_rule_arn = "arn:${data.aws_partition.current.partition}:events:${var.aws_region}:${data.aws_caller_identity.current.account_id}:rule/${var.shared_event_rule_name}"
+  shared_event_rule_arn                = "arn:${data.aws_partition.current.partition}:events:${var.aws_region}:${data.aws_caller_identity.current.account_id}:rule/${var.shared_event_rule_name}"
+  shared_service_action_event_rule_arn = "arn:${data.aws_partition.current.partition}:events:${var.aws_region}:${data.aws_caller_identity.current.account_id}:rule/${var.shared_service_action_event_rule_name}"
 
   shared_public_subnet_ids = [for name in var.shared_public_subnet_names : data.aws_subnet.shared_public[name].id]
 }
