@@ -31,6 +31,7 @@ const (
 type fakeECS struct {
 	listCalls     int
 	describeCalls int
+	healthStatus  ecstypes.HealthStatus
 }
 
 func (f *fakeECS) ListTasks(context.Context, *ecs.ListTasksInput, ...func(*ecs.Options)) (*ecs.ListTasksOutput, error) {
@@ -40,9 +41,13 @@ func (f *fakeECS) ListTasks(context.Context, *ecs.ListTasksInput, ...func(*ecs.O
 
 func (f *fakeECS) DescribeTasks(context.Context, *ecs.DescribeTasksInput, ...func(*ecs.Options)) (*ecs.DescribeTasksOutput, error) {
 	f.describeCalls++
+	healthStatus := f.healthStatus
+	if healthStatus == "" {
+		healthStatus = ecstypes.HealthStatusHealthy
+	}
 	return &ecs.DescribeTasksOutput{Tasks: []ecstypes.Task{{
 		LastStatus:   aws.String("RUNNING"),
-		HealthStatus: ecstypes.HealthStatusHealthy,
+		HealthStatus: healthStatus,
 		Attachments: []ecstypes.Attachment{{
 			Details: []ecstypes.KeyValuePair{{
 				Name:  aws.String("networkInterfaceId"),
@@ -110,17 +115,17 @@ func newTestDeps(t *testing.T, currentIP string, failUpdate bool) (*handlerDeps,
 	ec2Client := &fakeEC2{}
 	secretsClient := &fakeSecrets{}
 	deps := &handlerDeps{
-		ecsClient:             ecsClient,
-		ec2Client:             ec2Client,
-		secretsClient:         secretsClient,
-		httpClient:            server.Client(),
-		cloudflareAPIBase:     server.URL + "/client/v4",
-		ecsClusterName:        testCluster,
-		ecsServiceName:        testService,
-		cloudflareSecretARN:   "secret/test",
-		cloudflareZoneID:      testZoneID,
-		cloudflareRecordID:    testRecordID,
-		cloudflareRecordName:  testRecordName,
+		ecsClient:            ecsClient,
+		ec2Client:            ec2Client,
+		secretsClient:        secretsClient,
+		httpClient:           server.Client(),
+		cloudflareAPIBase:    server.URL + "/client/v4",
+		ecsClusterName:       testCluster,
+		ecsServiceName:       testService,
+		cloudflareSecretARN:  "secret/test",
+		cloudflareZoneID:     testZoneID,
+		cloudflareRecordID:   testRecordID,
+		cloudflareRecordName: testRecordName,
 	}
 	return deps, ecsClient, ec2Client, secretsClient, &methods
 }
@@ -172,6 +177,20 @@ func TestHandleOtherServiceEventDoesNothing(t *testing.T) {
 	}
 }
 
+func TestHandleMCPServiceActionWithUnknownTaskHealth(t *testing.T) {
+	deps, ecsClient, _, _, _ := newTestDeps(t, "198.51.100.10", false)
+	deps.ecsServiceName = testOther
+	ecsClient.healthStatus = ecstypes.HealthStatusUnknown
+
+	result, err := deps.handle(context.Background(), serviceActionEvent(testOther))
+	if err != nil {
+		t.Fatalf("handle() error = %v", err)
+	}
+	if result.Status != "updated" || result.PublicIP != testPublicIP {
+		t.Fatalf("handle() = %#v, want updated with %s for the MCP task with unknown health", result, testPublicIP)
+	}
+}
+
 func TestHandleUnchangedIPDoesNotWrite(t *testing.T) {
 	deps, _, _, _, methods := newTestDeps(t, testPublicIP, false)
 
@@ -213,7 +232,7 @@ func TestContainsServiceResource(t *testing.T) {
 	}
 }
 
-func TestIsHealthyRunningTask(t *testing.T) {
+func TestIsEligibleRunningTask(t *testing.T) {
 	running := "RUNNING"
 	stopped := "STOPPED"
 	tests := []struct {
@@ -231,8 +250,9 @@ func TestIsHealthyRunningTask(t *testing.T) {
 			task: &ecstypes.Task{LastStatus: &running, HealthStatus: ecstypes.HealthStatusUnhealthy},
 		},
 		{
-			name: "unknown health is not ready",
+			name: "unknown health is eligible after service steady state",
 			task: &ecstypes.Task{LastStatus: &running, HealthStatus: ecstypes.HealthStatusUnknown},
+			want: true,
 		},
 		{
 			name: "stopped task",
@@ -245,8 +265,8 @@ func TestIsHealthyRunningTask(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			if got := isHealthyRunningTask(test.task); got != test.want {
-				t.Fatalf("isHealthyRunningTask() = %v, want %v", got, test.want)
+			if got := isEligibleRunningTask(test.task); got != test.want {
+				t.Fatalf("isEligibleRunningTask() = %v, want %v", got, test.want)
 			}
 		})
 	}

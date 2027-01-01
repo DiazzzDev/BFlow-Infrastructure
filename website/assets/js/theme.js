@@ -1,7 +1,6 @@
 (() => {
   const root = document.documentElement;
   const themeKey = 'bflow-architecture-theme';
-  const languageKey = 'bflow-architecture-language';
   const media = window.matchMedia('(prefers-color-scheme: dark)');
 
   const copy = {
@@ -9,12 +8,12 @@
       'document.title': 'BFlow Infrastructure documentation',
       'document.description': 'BFlow infrastructure architecture: production ECS and Go Lambda entrypoints.',
       'a11y.skip': 'Skip to documentation', 'a11y.viewNavigation': 'Architecture view',
-      'a11y.deploymentModel': 'Deployment model', 'a11y.language': 'Language', 'a11y.legend': 'Diagram legend',
+      'a11y.deploymentModel': 'Deployment model', 'a11y.legend': 'Diagram legend',
       'a11y.diagramControls': 'Diagram controls', 'a11y.serverlessView': 'Serverless view mode',
       'a11y.monolithDiagram': 'Monolith architecture diagram', 'a11y.serverlessDiagram': 'Serverless architecture diagram', 'a11y.serverlessInventory': 'Serverless Lambda inventory',
       'a11y.inventoryStatus': 'Inventory status legend', 'a11y.ocrSteps': 'Receipt OCR steps',
       'a11y.zoomIn': 'Zoom in', 'a11y.zoomOut': 'Zoom out', 'a11y.zoomReset': 'Reset zoom',
-      'a11y.theme': 'Color theme', 'language.es': 'Spanish', 'language.en': 'English',
+      'a11y.theme': 'Color theme',
       'tabs.monolith': 'Monolith', 'tabs.serverless': 'Serverless', 'header.openStudio': 'Open Studio', 'header.studioShort': 'Studio',
       'theme.auto': 'Auto', 'theme.light': 'Light', 'theme.dark': 'Dark',
       'page.title.monolith': 'BFlow ECS monolith architecture',
@@ -24,7 +23,7 @@
       'status.verified': 'Verified', 'status.pending': 'Pending', 'status.shared': 'Optional',
       'monolith.diagramTitle': 'Monolith ECS production topology',
       'monolith.svgTitle': 'BFlow monolith on AWS ECS',
-      'monolith.svgDesc': 'Web and mobile clients resolve the service through proxied Cloudflare DNS and send HTTPS through the internet gateway to ECS. Two Fargate tasks use Cognito, Secrets Manager, CloudWatch, S3, SQS, Textract, SNS and SES. GitHub Actions deploys through OIDC and ECR; EventBridge and Lambda update the Cloudflare task record.',
+      'monolith.svgDesc': 'Web and mobile clients resolve Cloudflare-proxied DNS and send HTTPS through the Internet Gateway to ECS. The BFlow API and bflow-mcp run as separate Fargate services with one desired task each. GitHub Actions deploys through OIDC and ECR.',
       'monolith.awsCloud': 'AWS Cloud', 'monolith.region': 'Region us-east-1', 'monolith.vpc': 'VPC 10.0.0.0/16',
       'monolith.publicSubnets': 'Public subnets 2 AZ', 'monolith.privateSubnets': 'Private subnets no IGW route',
       'monolith.clients': 'Web & mobile', 'monolith.clientsRole': 'HTTPS client',
@@ -166,170 +165,121 @@
         ['async','subscription-reminders','bflow-subscription-reminders','Subscription reminder dispatch','SQS event source mapping','sqs','pending'],
         ['async','subscriptions-jobs','bflow-subscriptions-jobs','Overdue flags, reminders and reconciliation','EventBridge 3 schedules (disabled)','eventbridge','verified']
       ]
-    },
-    es: {
-      'document.title': 'BFlow Documentación de infraestructura',
-      'document.description': 'Arquitectura de infraestructura BFlow: ECS en producción y entrypoints Lambda Go.',
-      'a11y.skip': 'Saltar al contenido', 'a11y.viewNavigation': 'Vista de arquitectura',
-      'a11y.deploymentModel': 'Modelo de despliegue', 'a11y.language': 'Idioma', 'a11y.legend': 'Leyenda del diagrama',
-      'a11y.diagramControls': 'Controles del diagrama', 'a11y.serverlessView': 'Vista Serverless',
-      'a11y.monolithDiagram': 'Diagrama de arquitectura monolítica', 'a11y.serverlessDiagram': 'Diagrama de arquitectura Serverless', 'a11y.serverlessInventory': 'Inventario de Lambdas Serverless',
-      'a11y.inventoryStatus': 'Leyenda de estado del inventario', 'a11y.ocrSteps': 'Pasos del OCR de recibos',
-      'a11y.zoomIn': 'Acercar', 'a11y.zoomOut': 'Alejar', 'a11y.zoomReset': 'Restablecer zoom',
-      'a11y.theme': 'Tema de color', 'language.es': 'Español', 'language.en': 'Inglés',
-      'tabs.monolith': 'Monolith', 'tabs.serverless': 'Serverless', 'header.openStudio': 'Abrir Studio', 'header.studioShort': 'Studio',
-      'theme.auto': 'Auto', 'theme.light': 'Claro', 'theme.dark': 'Oscuro',
-      'page.title.monolith': 'BFlow Arquitectura monolítica en ECS',
-      'page.subtitle.monolith': 'Topología ECS de producción, red y ruta de despliegue.',
-      'page.title.serverless': 'BFlow Arquitectura Serverless',
-      'page.subtitle.serverless': 'Lambdas Go, disparadores y flujo de datos.',
-      'status.verified': 'Verificado', 'status.pending': 'Pendiente', 'status.shared': 'Opcional',
-      'monolith.diagramTitle': 'Monolito, topología ECS de producción',
-      'monolith.svgTitle': 'Monolito BFlow en AWS ECS',
-      'monolith.svgDesc': 'Web y móvil consultan el DNS proxy de Cloudflare y envían HTTPS por el internet gateway hasta ECS. Dos tareas Fargate usan Cognito, Secrets Manager, CloudWatch, S3, SQS, Textract, SNS y SES. GitHub Actions despliega mediante OIDC y ECR; EventBridge y Lambda actualizan el registro de la tarea en Cloudflare.',
-      'monolith.awsCloud': 'Nube de AWS', 'monolith.region': 'Región us-east-1', 'monolith.vpc': 'VPC 10.0.0.0/16',
-      'monolith.publicSubnets': 'Subredes públicas 2 AZ', 'monolith.privateSubnets': 'Subredes privadas sin ruta IGW',
-      'monolith.clients': 'Web y móvil', 'monolith.clientsRole': 'Cliente HTTPS',
-      'monolith.cloudflare': 'Proxy Cloudflare', 'monolith.cloudflareRole': 'HTTPS; A apunta a tarea',
-      'monolith.supabase': 'Base de Supabase', 'monolith.supabaseRole': 'PostgreSQL externo',
-      'monolith.gateway': 'Internet gateway', 'monolith.gatewayRole': 'Ruta pública',
-      'monolith.fargate': 'Tareas Fargate', 'monolith.fargateRole': 'API BFlow 2 AZ',
-      'monolith.privateA': 'Privada A, AZ A', 'monolith.privateAAddress': '10.0.10.0/24, sin NAT',
-      'monolith.privateB': 'Privada B, AZ B', 'monolith.privateBAddress': '10.0.20.0/24, sin NAT',
-      'monolith.rds': 'RDS opcional', 'monolith.rdsRole': 'Supabase es el predeterminado', 'monolith.regionalServices': 'Servicios regionales',
-      'monolith.cognito': 'Cognito', 'monolith.secrets': 'Secrets Manager', 'monolith.cloudwatch': 'CloudWatch',
-      'monolith.s3': 'Archivos S3', 'monolith.sqs': 'SQS', 'monolith.textract': 'Textract', 'monolith.sns': 'SNS',
-      'monolith.ses': 'SES', 'monolith.xray': 'AWS X-Ray', 'monolith.budgets': 'Presupuestos',
-      'monolith.releaseTitle': 'CI/CD y sincronización DNS de tareas', 'monolith.github': 'GitHub Actions',
-      'monolith.githubRole': 'Push, CI, despliegue', 'monolith.oidc': 'IAM OIDC', 'monolith.oidcRole': 'Rol limitado',
-      'monolith.ecr': 'Amazon ECR', 'monolith.ecrRole': 'Imagen, SHA del commit',
-      'monolith.ecs': 'Clúster ECS', 'monolith.ecsRole': 'Servicio Fargate',
-      'monolith.eventbridge': 'EventBridge', 'monolith.eventbridgeRole': 'Evento RUNNING',
-      'monolith.dnsLambda': 'Lambda DNS', 'monolith.dnsLambdaRole': 'Actualiza registro A',
-      'monolith.dns': 'Cloudflare', 'monolith.dnsRole': 'DNS',
-      'monolith.ocrTitle': 'OCR de recibos con S3 y Textract',
-      'monolith.ocr1Title': 'Subir', 'monolith.ocr1': 'ECS guarda la imagen del recibo en S3 privado.',
-      'monolith.ocr2Title': 'Encolar solicitud', 'monolith.ocr2': 'La app envía el ID del recibo a SQS cifrado.',
-      'monolith.ocr3Title': 'Iniciar análisis', 'monolith.ocr3': 'Un worker inicia el análisis asíncrono del gasto.',
-      'monolith.ocr4Title': 'Analizar', 'monolith.ocr4': 'Textract lee el objeto desde S3.',
-      'monolith.ocr5Title': 'Notificar', 'monolith.ocr5': 'SNS envía la finalización a la cola de resultados.',
-      'monolith.ocr6Title': 'Guardar resultado', 'monolith.ocr6': 'ECS guarda los campos extraídos para revisión.',
-      'inventory.heading': 'Arquitectura Serverless con Lambda', 'inventory.count': '34 entrypoints del repositorio',
-      'inventory.tableTitle': 'Entrypoints Lambda',
-      'serverlessView.diagram': 'Diagrama', 'serverlessView.table': 'Tabla', 'serverlessView.both': 'Ambos',
-      'serverless.diagramTitle': 'Ejecución Serverless e integraciones',
-      'serverless.legendHttp': 'HTTPS y rutas API', 'serverless.legendAsync': 'Eventos asíncronos, colas y DLQ', 'serverless.legendData': 'PostgreSQL mediante Supavisor', 'serverless.legendExternal': 'Integración externa',
-      'serverless.svgTitle': 'Ejecución Serverless de BFlow',
-      'serverless.svgDesc': 'Clientes web y móvil llaman a API Gateway. Un authorizer Lambda valida JWT de Cognito y protege las rutas; legal y algunas rutas de sesión son públicas. Las Lambdas de lectura y escritura usan Supavisor para PostgreSQL. Las escrituras de suscripciones llaman a Polar; sus webhooks firmados entran por Lambda Function URL y se deduplican. EventBridge permanece deshabilitado durante el corte y SQS envía los fallos a DLQ explícitas.',
-      'serverless.clients': 'Web y móvil', 'serverless.clientsRole': 'Clientes HTTPS',
-      'serverless.apiGateway': 'API Gateway', 'serverless.apiGatewayRole': 'HTTP API',
-      'serverless.authorizer': 'Authorizer JWT', 'serverless.authorizerRole': 'Authorizer JWT de Cognito', 'serverless.authMechanism': 'Cookie o Bearer JWT',
-      'serverless.polar': 'Polar', 'serverless.polarRole': 'Suscripciones',
-      'serverless.functionUrl': 'Lambda Function URL', 'serverless.signedWebhook': 'Webhook firmado',
-      'serverless.publicGroup': 'Rutas públicas y de sesión', 'serverless.publicScope': 'Sesión, contacto y rutas legales',
-      'serverless.apiLegalRoutes': 'GET documentos legales  NONE', 'serverless.apiContactRoutes': 'POST contacto  CUSTOM',
-      'serverless.apiAuthSessionRoutes': 'Sesión/password  CUSTOM', 'serverless.apiAuthRestoreRoutes': 'Restore/logout  NONE',
-      'serverless.readGroup': 'Funciones API de lectura', 'serverless.writeGroup': 'Funciones API de escritura',
-      'serverless.supabase': 'Supabase', 'serverless.postgres': 'Base de datos PostgreSQL',
-      'serverless.webhookLambda': 'bflow-subscription-webhooks', 'serverless.webhookRole': 'Eventos de suscripción Polar',
-      'serverless.eventBridgeGroup': 'EventBridge Scheduler', 'serverless.scheduleTrigger': 'Cron configurados como DISABLED',
-      'serverless.sqsGroup': 'Mapeos de eventos SQS', 'serverless.queueTrigger': 'Visibilidad, batch y DLQ abajo',
-      'serverless.apiPlane': 'API HTTP e identidad', 'serverless.domainGroup': 'Dominios Lambda de API',
-      'serverless.authRouteLabel': 'Rutas CUSTOM usan JWT de Cognito', 'serverless.cognitoKeys': 'JWKS del emisor',
-      'serverless.jwksFlow': 'JWKS', 'serverless.invoke': 'Invocar',
-      'serverless.eventBridgeRules2': 'Scheduler / 2 reglas', 'serverless.eventBridgeRules4': 'Scheduler / 4 reglas',
-      'serverless.eventBridgeRules1': 'Scheduler / 1 regla', 'serverless.eventBridgeRules3': 'Scheduler / 3 reglas',
-      'serverless.publicLegal': 'bflow-legal  GET documentos  NONE',
-      'serverless.publicContact': 'bflow-contact  POST contacto  CUSTOM',
-      'serverless.publicAuth': 'bflow-auth',
-      'serverless.publicAuthSession': 'sesión/password CUSTOM', 'serverless.publicAuthRestore': 'restore/logout NONE',
-      'serverless.readScopes': 'Lecturas de cuenta y finanzas', 'serverless.readRoutes': 'CUSTOM por defecto; planes públicos',
-      'serverless.writeScopes': 'Finanzas e integraciones', 'serverless.writeRoutes': 'CUSTOM; callback Gmail público',
-      'serverless.polarBand': 'Suscripciones y webhooks Polar', 'serverless.polarApi': 'API saliente: checkout, portal, cancelar',
-      'serverless.polarCaller': 'Llamada desde bflow-subscriptions-write',
-      'serverless.webhookVerify': 'Validar HMAC; timestamp máx. 5 min',
-      'serverless.webhookIdempotency': 'Idempotencia por ID de evento / txn DB',
-      'serverless.authGranularity': 'Mantener bflow-auth separado para sesiones y bflow-contact por sus permisos SES. Agrupar bflow-legal solo con rutas públicas de lectura; no unirlo a dominios protegidos de lectura/escritura.',
-      'serverless.dbPooler': 'Pooler Supavisor', 'serverless.dbPoolRole': 'TLS; pgxpool, máx. 1 por Lambda',
-      'serverless.dbConnection': 'Conexión PostgreSQL agrupada',
-      'serverless.jobBand': 'Jobs Lambda programados', 'serverless.jobGmail': '2 programaciones; DISABLED',
-      'serverless.jobMaintenance': '4 programaciones; DISABLED', 'serverless.jobRecurringState': '1 programación; DISABLED',
-      'serverless.jobSubscriptions': '3 programaciones; DISABLED', 'serverless.jobTarget': 'Destino Lambda',
-      'serverless.jobGmailDesc': 'Auto-sync y limpieza OAuth', 'serverless.jobMaintenanceDesc': 'Idempotencia y limpieza',
-      'serverless.jobRecurringDesc': 'Transacciones pendientes', 'serverless.jobSubscriptionsDesc': 'Vencimientos y recordatorios',
-      'serverless.scheduleCutover': 'DISABLED por migración: Gmail y suscripciones esperan habilitar Go o el corte final; recurrentes espera detener la programación ECS.',
-      'serverless.queueBand': 'Entrega SQS y colas de mensajes fallidos', 'serverless.gmailQueueGroup': 'Procesamiento de Gmail',
-      'serverless.ocrQueueGroup': 'OCR de recibos', 'serverless.subscriptionQueueGroup': 'Recordatorios de suscripción',
-      'serverless.queueConsumer': 'Consumidor', 'serverless.queuePolicy': 'Visibilidad {seconds}s  Batch {batch}  Reintentos {retries}',
-      'serverless.badgeVis900': 'Vis 900s', 'serverless.badgeVis180': 'Vis 180s', 'serverless.badgeVis360': 'Vis 360s',
-      'serverless.badgeBatch1': 'Batch 1', 'serverless.badgeBatch2': 'Batch 2', 'serverless.badgeBatch5': 'Batch 5',
-      'serverless.badgeMax5': 'Máx 5', 'serverless.badgeRetry5': 'Reint. 5', 'serverless.badge14d': '14d',
-      'serverless.badgeVisibility': 'Tiempo de visibilidad', 'serverless.badgeRetries': 'Recepciones antes de DLQ',
-      'serverless.scheduleDetails': 'Programaciones de EventBridge Scheduler', 'serverless.scheduleStateNote': 'Todas están DISABLED durante la migración: Gmail y suscripciones esperan habilitar los jobs Go, mantenimiento espera el corte final y recurrentes espera detener el cron de ECS.',
-      'serverless.scheduleColLambda': 'Lambda', 'serverless.scheduleColJob': 'Job', 'serverless.scheduleColExpression': 'Expresión', 'serverless.scheduleColTimezone': 'Zona horaria / estado',
-      'serverless.rateNoTimezone': 'Rate; sin zona horaria', 'serverless.disabled': 'Deshabilitado',
-      'serverless.jobGmailAuto': 'Despachar sincronización automática de Gmail', 'serverless.jobGmailCleanup': 'Limpiar estados OAuth de Gmail vencidos',
-      'serverless.jobIdempotency': 'Eliminar claves de idempotencia vencidas', 'serverless.jobWalletInvite': 'Vencer invitaciones de billetera',
-      'serverless.jobStoredFiles': 'Eliminar archivos almacenados sin referencia', 'serverless.jobHardDelete': 'Eliminar cuentas elegibles definitivamente',
-      'serverless.jobRecurring': 'Ejecutar transacciones recurrentes pendientes', 'serverless.jobFlagOverdue': 'Marcar suscripciones vencidas',
-      'serverless.jobRenewalReminders': 'Enviar recordatorios de renovación', 'serverless.jobReconcilePolar': 'Conciliar checkout Polar pendiente',
-      'serverless.queueDetails': 'Mapeos de eventos SQS', 'serverless.queueColName': 'Cola', 'serverless.queueColConsumer': 'Lambda consumidora', 'serverless.queueColPolicy': 'Entrega y reintentos',
-      'serverless.queueGmailAutoPolicy': 'FIFO; visibilidad 900 s; DLQ tras 5 recepciones; batch 1; concurrencia máxima 5; retención 14 d.',
-      'serverless.queueGmailImportPolicy': 'Estándar; visibilidad 900 s; DLQ tras 5 recepciones; batch 5; concurrencia máxima 5; retención 14 d.',
-      'serverless.queueOcrRequestPolicy': 'Visibilidad 180 s; DLQ tras 5 recepciones; batch 5; ventana de batch 2 s.',
-      'serverless.queueOcrResultPolicy': 'Visibilidad 360 s; DLQ tras 5 recepciones; batch 2; ventana de batch 2 s.',
-      'serverless.queueRenewalPolicy': 'FIFO; visibilidad 180 s; DLQ tras 5 recepciones; batch 1; concurrencia máxima 5; retención 14 d.',
-      'serverless.whenGmailAuto': 'Cada 10 minutos', 'serverless.whenGmailCleanup': 'Diario a las 03:20 (El Salvador)',
-      'serverless.whenIdempotency': 'A las 00:00, 04:00, 08:00, 12:00, 16:00 y 20:00 UTC',
-      'serverless.whenWalletInvite': 'Cada 12 minutos (UTC)', 'serverless.whenStoredFiles': 'Diario a las 00:00 y 12:00 UTC',
-      'serverless.whenHardDelete': 'Diario a las 03:00 UTC', 'serverless.whenRecurring': 'Cada 5 minutos (UTC)',
-      'serverless.whenEvery15Local': 'Cada 15 minutos (El Salvador)', 'serverless.whenRenewalReminders': 'Diario a las 06:30 (El Salvador)',
-      'serverless.polarHistory': 'Polar gestiona suscripciones y webhooks; reemplazó la integración retirada de Wompi.',
-      'inventory.filterStatus': 'Estado', 'inventory.filterTrigger': 'Trigger', 'inventory.filterSearch': 'Buscar',
-      'inventory.filterAll': 'Todos', 'inventory.triggerHttp': 'HTTP API', 'inventory.triggerUrl': 'Function URL',
-      'inventory.triggerEventBridge': 'EventBridge', 'inventory.triggerSqs': 'SQS',
-      'inventory.searchPlaceholder': 'Entrypoint, Lambda o alcance', 'inventory.resultsLabel': '{visible} de {total} entrypoints',
-      'inventory.noResults': 'Ningún entrypoint coincide con los filtros.',
-      'inventory.colEntry': 'Entrypoint', 'inventory.colLambda': 'Lambda', 'inventory.colScope': 'Alcance',
-      'inventory.colTrigger': 'Trigger', 'inventory.colStatus': 'Estado',
-      'inventory.rows': [
-        ['http','auth','bflow-auth','Inicio de sesión, refresh y cookies de sesión','HTTP API rutas de auth','api','pending'],
-        ['http','authz','bflow-authz','Authorizer JWT de Cognito','API Gateway authorizer','api','pending'],
-        ['http','budgets','bflow-budgets','Lecturas y resúmenes de presupuestos','API Gateway HTTP API','api','verified'],
-        ['http','budgets-write','bflow-budgets-write','Crear, actualizar y eliminar presupuestos','API Gateway HTTP API','api','verified'],
-        ['http','categories','bflow-categories','Listado de categorías','API Gateway HTTP API','api','verified'],
-        ['http','categories-write','bflow-categories-write','Crear y actualizar categorías','API Gateway HTTP API','api','verified'],
-        ['http','contact','bflow-contact','Formulario de contacto y envío de correo','API Gateway HTTP API','api','pending'],
-        ['http','dashboard','bflow-dashboard','Resumen y actividad del panel','API Gateway HTTP API','api','verified'],
-        ['http','expenses-write','bflow-expenses-write','CRUD de gastos e importación CSV','API Gateway HTTP API','api','verified'],
-        ['http','files','bflow-files','Subida, lectura y eliminación de archivos de recibos','API Gateway HTTP API','api','verified'],
-        ['http','gmail','bflow-gmail-write','Conexión, sincronización e importación Gmail','API Gateway HTTP API','api','pending'],
-        ['http','incomes-write','bflow-incomes-write','Crear, actualizar y eliminar ingresos','API Gateway HTTP API','api','verified'],
-        ['http','legal','bflow-legal','Documentos de términos y privacidad','API Gateway HTTP API','api','pending'],
-        ['http','notifications','bflow-notifications','Notificaciones y rutas de dispositivos','API Gateway HTTP API','api','verified'],
-        ['http','plans','bflow-plans','Catálogo de planes y límites','API Gateway HTTP API','api','verified'],
-        ['http','receipts','bflow-receipts','Registros de recibos y solicitudes OCR','API Gateway HTTP API','api','verified'],
-        ['http','recurring-crud','bflow-recurring-crud','CRUD de transacciones recurrentes','API Gateway HTTP API','api','verified'],
-        ['http','subscriptions-write','bflow-subscriptions-write','API de Polar, planes, checkout, portal y cancelación','API Gateway HTTP API','api','verified'],
-        ['http','transactions','bflow-transactions','Listado e historial de transacciones','API Gateway HTTP API','api','verified'],
-        ['http','transfers','bflow-transfers','Historial de transferencias','API Gateway HTTP API','api','verified'],
-        ['http','transfers-write','bflow-transfers-write','Crear transferencias','API Gateway HTTP API','api','verified'],
-        ['http','users','bflow-users','Perfil, exportación y ciclo de vida de cuenta','API Gateway HTTP API','api','pending'],
-        ['http','wallets','bflow-wallets','Billeteras, balances, miembros y actividad','API Gateway HTTP API','api','verified'],
-        ['http','wallets-write','bflow-wallets-write','Billeteras, invitaciones y membresía','API Gateway HTTP API','api','verified'],
-        ['url','subscription-webhooks','bflow-subscription-webhooks','Webhook de suscripción Polar','Lambda Function URL solicitud firmada','lambda','verified'],
-        ['async','gmail-auto-sync','bflow-gmail-auto-sync','Consumidor de sincronización Gmail','SQS FIFO asignación de origen de eventos','sqs','pending'],
-        ['async','gmail-import','bflow-gmail-import','Consumidor de importaciones Gmail','SQS lote de 5','sqs','pending'],
-        ['async','gmail-jobs','bflow-gmail-jobs','Productor de auto-sync y limpieza OAuth','EventBridge cada 10 min y diario (desactivados)','eventbridge','pending'],
-        ['async','maintenance','bflow-maintenance','Idempotencia, invitaciones, limpieza de archivos y baja','EventBridge 4 schedules (desactivados)','eventbridge','pending'],
-        ['async','receipt-ocr-request','bflow-receipt-ocr-request','Iniciar análisis asíncrono Textract','SQS cola de solicitudes OCR','sqs','pending'],
-        ['async','receipt-ocr-result','bflow-receipt-ocr-result','Guardar resultados Textract y notificar','SQS cola de resultados OCR','sqs','pending'],
-        ['async','recurring','bflow-recurring','Procesador de cargos recurrentes','EventBridge cada 5 min (desactivado)','eventbridge','pending'],
-        ['async','subscription-reminders','bflow-subscription-reminders','Envío de recordatorios de suscripción','SQS asignación de origen de eventos','sqs','pending'],
-        ['async','subscriptions-jobs','bflow-subscriptions-jobs','Marcar vencidas, recordatorios y reconciliación','EventBridge 3 schedules (desactivados)','eventbridge','verified']
-      ]
     }
   };
+
+  const monolithCopy = {
+    en: {
+      'mono.legendLabel': 'Architecture flow types', 'mono.legendRuntime': 'HTTP runtime', 'mono.legendIdentity': 'Identity and JWT',
+      'mono.legendAsync': 'Queues and async', 'mono.legendRelease': 'Build and release',
+      'mono.tabsLabel': 'Monolith architecture sections', 'mono.tabOverview': 'Overview',
+      'mono.tabAuth': 'Auth', 'mono.tabNetwork': 'Network', 'mono.tabIntegrations': 'Integrations',
+      'mono.tabStorage': 'Storage', 'mono.tabSecurity': 'Security', 'mono.tabObservability': 'Observability',
+      'mono.tabDelivery': 'Build & deploy', 'mono.costEstimate': 'Estimated monthly infrastructure: $25–30, depending on monthly traffic',
+      'mono.runtimeSection': 'Architecture overview',
+      'mono.webFlowTitle': 'Web and mobile to BFlow API', 'mono.frontend': 'BFlow frontend',
+      'mono.frontendMeta': 'Web app and mobile clients', 'mono.dnsLookup': 'DNS lookup; proxied A record',
+      'mono.cloudflareRole': 'Proxy for api.bflow-studio.com', 'mono.cloudflareMeta': 'Proxied A record targets the task public IP',
+      'mono.originRoute': 'Origin traffic through IGW', 'mono.igw': 'Internet Gateway',
+      'mono.igwRole': 'VPC edge; public route 0.0.0.0/0', 'mono.apiPort': 'TCP 8080',
+      'mono.backendService': 'ECS service bflow-service', 'mono.desired': 'Desired', 'mono.running': 'Running',
+      'mono.backendTaskMeta': 'Fargate; awsvpc; 0.25 vCPU; 1 GiB; public IPv4',
+      'mono.mcpSetupTitle': 'Frontend MCP setup', 'mono.mcpSetupDescription': 'Settings expose the configured endpoint for supported MCP clients.',
+      'mono.frontendSettings': 'BFlow connector settings', 'mono.frontendMcpMeta': 'VITE_MCP_SERVER_URL; copy URL or open Claude connector',
+      'mono.copyUrl': 'Configured endpoint URL', 'mono.mcpClients': 'MCP clients',
+      'mono.mcpClientsRole': 'External host apps and CLI clients', 'mono.mcpFlowTitle': 'MCP client to bflow-mcp',
+      'mono.mcpRequest': 'Streamable HTTP request to /mcp', 'mono.mcpDns': 'DNS for mcp.bflow-studio.com',
+      'mono.mcpProxyRole': 'Proxied A record for the MCP host', 'mono.mcpPort': 'TCP 8081',
+      'mono.mcpService': 'ECS service bflow-mcp', 'mono.mcpTaskMeta': 'Fargate; awsvpc; 0.25 vCPU; 512 MiB; public IPv4',
+      'mono.authSection': 'Identity and authorization', 'mono.authRegion': 'Cognito user pool shared by web API and MCP',
+      'mono.webLoginTitle': 'Web sign-in', 'mono.browser': 'Browser', 'mono.loginStart': 'Starts authorization with PKCE',
+      'mono.authorize': 'OAuth2 authorize', 'mono.cognitoHosted': 'Cognito Hosted UI',
+      'mono.cognitoRole': 'Authorization Code and PKCE', 'mono.authCallback': 'Redirect with code',
+      'mono.frontendCallback': 'Frontend callback', 'mono.codeExchange': 'Exchanges code and verifier at Cognito',
+      'mono.sessionExchange': 'Bearer JWT and session bootstrap', 'mono.apiSession': 'BFlow API session route',
+      'mono.webAuthNote': 'The API validates Cognito JWTs through the issuer and JWKS. The refresh token is held in an HttpOnly cookie.',
+      'mono.mcpOauthTitle': 'MCP authorization and tool call', 'mono.discovery': 'Protected-resource discovery and OAuth start',
+      'mono.oauthProxy': '/.well-known and /oauth/*', 'mono.oauthEndpoints': 'Public discovery, registration, authorize, callback and token routes',
+      'mono.cognitoRedirect': 'Hosted UI redirect', 'mono.mcpScope': 'Access token audience mcp.bflow-studio.com',
+      'mono.mcpJwt': 'Scoped access JWT', 'mono.mcpProtected': 'bflow-mcp /mcp',
+      'mono.mcpProtectedRole': 'Streamable HTTP; JWT required', 'mono.mcpScopesTitle': 'Cognito resource-server scopes',
+      'mono.mcpAuthNote': 'bflow-mcp validates Cognito JWTs; its tools forward the same bearer token to BFlow API. The API authorizes access to user data.',
+      'mono.networkSection': 'AWS network topology', 'mono.networkSummary': 'Shared ECS cluster, subnets and security group',
+      'mono.vpc': 'VPC 10.0.0.0/16', 'mono.igwPlacement': 'Internet Gateway placement',
+      'mono.igwPlacementDetail': 'Attached to the VPC outside subnet boundaries', 'mono.publicRouting': 'Public route table',
+      'mono.publicRoutingDetail': '0.0.0.0/0 points to the Internet Gateway; public IPv4 is enabled for ECS tasks',
+      'mono.privateRouting': 'Private route tables', 'mono.privateRoutingDetail': 'No Internet Gateway route or NAT Gateway is declared',
+      'mono.securityGroup': 'Shared ECS security group',
+      'mono.securityGroupDetail': 'Ingress is set by ecs_ingress_rules; the Terraform default is TCP 8080 from 0.0.0.0/0, while applied production rules depend on deployed inputs. Egress allows all IPv4.',
+      'mono.publicSubnetA': 'Public subnet A / us-east-1a', 'mono.publicSubnetB': 'Public subnet B / us-east-1b',
+      'mono.publicSubnetDetail': 'Listed by ECS services; public IPv4 assignment enabled',
+      'mono.privateSubnetA': 'Private subnet A / us-east-1a', 'mono.privateSubnetB': 'Private subnet B / us-east-1b',
+      'mono.privateSubnetDetail': 'No ECS tasks are placed here; no NAT route',
+      'mono.placementNote': 'Each ECS service receives both public subnet IDs. Live desired and running counts are one task for bflow-service and one for bflow-mcp; this is not one task per AZ.',
+      'mono.networkSourceNote': 'Terraform owns the VPC, routing, security group and shared cluster. Each repository deploy workflow registers its ECS service and task definition.',
+      'mono.integrationSection': 'Application integrations', 'mono.integrationSummary': 'External dependencies and AWS-managed services',
+      'mono.mcpApiTitle': 'MCP tools call BFlow API', 'mono.forwardedToken': 'HTTPS; same bearer JWT forwarded',
+      'mono.apiReceivesMcp': 'X-BFlow-Channel=mcp; actor=AGENT; authorization remains the JWT',
+      'mono.mcpApiNote': 'bflow-mcp calls BFLOW_API_BASE_URL over HTTPS. It does not connect directly to Supabase or the monolith database.',
+      'mono.databaseTitle': 'Database', 'mono.backend': 'BFlow API task', 'mono.apiDatabaseRole': 'Application database client',
+      'mono.postgresTls': 'PostgreSQL TLS / 5432', 'mono.supabaseRole': 'External PostgreSQL; db_provider=supabase',
+      'mono.polarTitle': 'Polar payments', 'mono.polarOutDesc': 'Creates checkout and subscription requests over HTTPS',
+      'mono.polarOutbound': 'Outbound HTTPS API', 'mono.polarMode': 'Active provider; task definition has POLAR_ENV=sandbox',
+      'mono.polarWebhook': 'Signed subscription webhook', 'mono.webhookValidation': 'Validates Polar signature and handles event',
+      'mono.secretTitle': 'Runtime secret injection', 'mono.executionRole': 'ECS execution role',
+      'mono.executionSecretRole': 'Task startup reads secret values', 'mono.secretRead': 'GetSecretValue at task startup',
+      'mono.secretSet': 'Database, Polar and Gmail secret containers',
+      'mono.secretNote': 'Terraform manages secret containers and IAM access. Secret values stay out of Terraform state and the repository.',
+      'mono.storageSection': 'Files and asynchronous processing', 'mono.storageIntro': 'S3, SQS, Textract and SNS paths',
+      'mono.filesTitle': 'Private file storage', 'mono.s3Client': 'Reads and writes user objects',
+      'mono.s3Access': 'S3 IAM policy; users/*', 'mono.s3': 'Amazon S3 files',
+      'mono.s3Security': 'Block Public Access; SSE-S3 AES256', 'mono.s3Lifecycle': 'tmp/ objects expire after 1 day',
+      'mono.ocrHeading': 'Receipt OCR request and result', 'mono.ocr1Title': 'Store receipt',
+      'mono.ocr1': 'BFlow API stores the receipt image in private S3.', 'mono.ocr2Title': 'Queue request',
+      'mono.ocr2': 'The API sends the receipt ID to encrypted SQS.', 'mono.ocr3Title': 'Start analysis',
+      'mono.ocr3': 'The ECS worker consumes the request and starts asynchronous expense analysis.',
+      'mono.ocr4Title': 'Analyze in Textract', 'mono.ocr4': 'Textract reads the S3 object and publishes completion to the configured SNS topic.',
+      'mono.ocr5Title': 'Deliver result', 'mono.ocr5': 'SNS sends the completion notice to the SQS results queue.',
+      'mono.ocr6Title': 'Persist result', 'mono.ocr6': 'The API consumes the result and saves extracted receipt fields.',
+      'mono.ocrRequestConfig': '120 s visibility; 4 d retention; managed encryption; DLQ after 5 receives.',
+      'mono.ocrResultsConfig': '120 s visibility; 4 d retention; managed encryption; DLQ after 5 receives.',
+      'mono.gmailQueueTitle': 'Gmail imports queue',
+      'mono.gmailQueueConfig': '900 s visibility; 4 d retention; DLQ after 5 receives; encrypted.',
+      'mono.dlqHeading': 'Queue redrive paths', 'mono.requestQueue': 'OCR request queue',
+      'mono.redriveLabel': 'After 5 receives', 'mono.requestDlq': 'OCR request DLQ',
+      'mono.resultsQueue': 'OCR results queue', 'mono.resultsDlq': 'OCR results DLQ',
+      'mono.gmailDlq': 'Gmail imports DLQ', 'mono.securitySection': 'IAM boundaries',
+      'mono.securitySummary': 'Execution role and application task roles are distinct',
+      'mono.executionRoleDetail': 'Pulls ECR images, writes awslogs and injects Secrets Manager values.',
+      'mono.backendTaskRole': 'BFlow task role',
+      'mono.backendTaskRoleDetail': 'Scoped S3, SQS, Textract, SNS and SES actions; X-Ray permission is opt-in.',
+      'mono.mcpTaskRole': 'MCP task role',
+      'mono.mcpTaskRoleDetail': 'No AWS permissions by default; bflow-mcp accesses financial data only through BFlow API.',
+      'mono.observeSection': 'Logs, traces and alerts', 'mono.logFlowTitle': 'Container logs',
+      'mono.backendLogs': 'awslogs to /ecs/bflow', 'mono.logRetention7': '7 day retention',
+      'mono.logsService': 'Regional log group', 'mono.mcpLogs': 'awslogs to /ecs/bflow-mcp',
+      'mono.logRetention14': '14 day retention', 'mono.cloudwatchAlarms': 'CloudWatch metrics and alarms',
+      'mono.alarmMetrics': 'HTTP 5xx, p95 latency, CPU, memory and stopped tasks',
+      'mono.alertTopic': 'SNS alerts topic', 'mono.emailSubscription': 'Email subscription from Terraform input alert_email',
+      'mono.emailAlert': 'Alarm email', 'mono.emailRecipient': 'Email recipient',
+      'mono.emailConditional': 'Subscription exists when alert_email is set',
+      'mono.adot': 'ADOT Java agent', 'mono.adotConditional': 'Monolith trace export when OTEL_ENABLED=true',
+      'mono.traceExport': 'OTLP HTTP / v1/traces', 'mono.xrayRegion': 'us-east-1 trace endpoint',
+      'mono.telemetryNote': 'X-Ray access is gated by the Terraform task-role setting otel_traces_enabled. The deploy workflow defaults OTEL_ENABLED to false.',
+      'mono.deliverySection': 'Build and deploy', 'mono.deliverySummary': 'One release process serves both repositories',
+      'mono.sharedWorkflow': 'Shared release sequence', 'mono.oidcExchange': 'OIDC token',
+      'mono.oidcRoles': 'Repository-scoped production roles',
+      'mono.githubTrust': 'Separate trust per repository and production environment', 'mono.pushImage': 'Immutable SHA image',
+      'mono.ecrBackendDetail': 'bflow-backend: scan on push; immutable tags',
+      'mono.ecrMcpDetail': 'bflow-mcp: AES256 encryption; immutable tags',
+      'mono.deployBackendTarget': 'bflow-service: BFlow API', 'mono.deployMcpTarget': 'bflow-mcp: MCP service',
+      'mono.registerDeploy': 'Register task definition and update service',
+      'mono.workflowTrigger': 'Runs on pushes to main and manual workflow_dispatch in either repository.',
+      'mono.deploymentOwnership': 'Terraform manages shared networking, cluster, roles and ECR. Workflows register task definitions and create or update ECS services with desired count 1.',
+      'mono.dnsSyncNote': 'The Cloudflare update payload enables proxying. Terraform DNS-sync Lambdas are opt-in and default to disabled, so they are not shown as active runtime components.'
+    }
+  };
+  Object.assign(copy.en, monolithCopy.en);
 
   function systemTheme() { return media.matches ? 'dark' : 'light'; }
   function readThemeChoice() {
@@ -340,15 +290,7 @@
   }
 
   let themeChoice = readThemeChoice();
-  let language = 'en';
-  try {
-    const savedLanguage = localStorage.getItem(languageKey);
-    language = savedLanguage === 'es' || savedLanguage === 'en'
-      ? savedLanguage
-      : (navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en');
-  } catch {
-    language = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
-  }
+  const language = 'en';
 
   function text(key) { return copy[language][key] ?? copy.en[key] ?? key; }
   function activeView() {
@@ -506,9 +448,6 @@
     document.querySelectorAll('[data-i18n-label]').forEach((element) => {
       element.dataset.label = text(element.dataset.i18nLabel);
     });
-    document.querySelectorAll('.language-button').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.language === language));
-    });
     const view = activeView();
     document.getElementById('page-title').dataset.i18n = 'page.title.' + view;
     document.getElementById('page-subtitle').dataset.i18n = 'page.subtitle.' + view;
@@ -533,6 +472,18 @@
     applyLanguage();
   }
 
+  function setMonolithTab(name, focusTab = false) {
+    document.querySelectorAll('[data-monolith-tab]').forEach((tab) => {
+      const selected = tab.dataset.monolithTab === name;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focusTab) tab.focus();
+    });
+    document.querySelectorAll('[data-monolith-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.monolithPanel !== name;
+    });
+  }
+
   function setServerlessMode(mode) {
     const panel = document.getElementById('panel-serverless');
     if (!panel) return;
@@ -541,14 +492,6 @@
       button.setAttribute('aria-pressed', String(button.dataset.serverlessView === mode));
     });
   }
-
-  document.querySelectorAll('.language-button').forEach((button) => {
-    button.addEventListener('click', () => {
-      language = button.dataset.language;
-      try { localStorage.setItem(languageKey, language); } catch { /* Storage can be disabled. */ }
-      applyLanguage();
-    });
-  });
 
   document.getElementById('theme-select').addEventListener('change', (event) => {
     themeChoice = event.currentTarget.value;
@@ -580,6 +523,23 @@
     });
   });
 
+  document.querySelectorAll('[data-monolith-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => setMonolithTab(tab.dataset.monolithTab));
+    tab.addEventListener('keydown', (event) => {
+      const tabs = [...document.querySelectorAll('[data-monolith-tab]')];
+      const index = tabs.indexOf(tab);
+      let next = index;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = tabs.length - 1;
+      if (next !== index) {
+        event.preventDefault();
+        setMonolithTab(tabs[next].dataset.monolithTab, true);
+      }
+    });
+  });
+
   document.querySelectorAll('[data-sort]').forEach((button) => {
     button.addEventListener('click', () => {
       if (sortKey === button.dataset.sort) sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
@@ -598,8 +558,10 @@
   });
 
   const initialView = window.location.hash.slice(1) === 'serverless' ? 'serverless' : 'monolith';
+  setMonolithTab('overview');
   setServerlessMode('diagram');
   setView(initialView, false, false);
   applyLanguage();
   applyTheme();
+
 })();

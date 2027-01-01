@@ -410,7 +410,7 @@ h1 {
   .external-mark { font-size: 12px; }
   .content-shell { padding-top: 24px; }
   h1 { font-size: 32px; }
-  .page-subtitle { overflow: hidden; font-size: 12px; text-overflow: ellipsis; }
+  .page-subtitle { overflow: visible; font-size: 12px; text-overflow: clip; white-space: normal; }
   .diagram-heading h2 { font-size: 20px; }
   .sequence-heading { align-items: flex-start; flex-direction: column; }
   .sequence-list { grid-template-columns: minmax(0, 1fr); }
@@ -422,16 +422,26 @@ h1 {
   .inventory-filters .filter-search input { width: 100%; max-width: none; }
   .lambda-table, .lambda-table tbody { display: block; }
   .lambda-table thead { display: block; margin-bottom: 8px; }
-  .lambda-table thead tr { display: flex; flex-wrap: wrap; gap: 5px; }
-  .lambda-table th { position: static; width: auto !important; padding: 0; border: 0; background: transparent; }
+  .lambda-table thead tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .lambda-table th { position: static; width: auto !important; min-width: 0; padding: 0; border: 0; background: transparent; }
   .lambda-table .sort-button {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
     min-height: 28px;
     padding: 4px 7px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--surface-elevated);
     font-size: 10px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
+  .lambda-table .sort-button > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   .lambda-table tbody { display: grid; gap: 8px; padding: 8px 0; }
   .lambda-table tr.inventory-entry {
     display: grid;

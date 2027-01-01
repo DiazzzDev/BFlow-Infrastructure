@@ -1,0 +1,594 @@
+<nav class="mono-tabs" role="tablist" aria-label="Monolith architecture sections" data-i18n-aria="mono.tabsLabel">
+  <button id="mono-tab-overview" class="mono-tab" type="button" role="tab" aria-selected="true" aria-controls="mono-panel-overview" tabindex="0" data-monolith-tab="overview" data-i18n="mono.tabOverview">Overview</button>
+  <button id="mono-tab-auth" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-auth" tabindex="-1" data-monolith-tab="auth" data-i18n="mono.tabAuth">Auth</button>
+  <button id="mono-tab-network" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-network" tabindex="-1" data-monolith-tab="network" data-i18n="mono.tabNetwork">Network</button>
+  <button id="mono-tab-integrations" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-integrations" tabindex="-1" data-monolith-tab="integrations" data-i18n="mono.tabIntegrations">Integrations</button>
+  <button id="mono-tab-storage" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-storage" tabindex="-1" data-monolith-tab="storage" data-i18n="mono.tabStorage">Storage</button>
+  <button id="mono-tab-security" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-security" tabindex="-1" data-monolith-tab="security" data-i18n="mono.tabSecurity">Security</button>
+  <button id="mono-tab-observability" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-observability" tabindex="-1" data-monolith-tab="observability" data-i18n="mono.tabObservability">Observability</button>
+  <button id="mono-tab-delivery" class="mono-tab" type="button" role="tab" aria-selected="false" aria-controls="mono-panel-delivery" tabindex="-1" data-monolith-tab="delivery" data-i18n="mono.tabDelivery">Build &amp; deploy</button>
+</nav>
+
+<div id="mono-panel-overview" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-overview" data-monolith-panel="overview">
+<ul class="mono-legend" aria-label="Architecture flow types" data-i18n-aria="mono.legendLabel">
+  <li><span class="mono-legend-mark"></span><span data-i18n="mono.legendRuntime">HTTP runtime</span></li>
+  <li><span class="mono-legend-mark auth"></span><span data-i18n="mono.legendIdentity">Identity and JWT</span></li>
+  <li><span class="mono-legend-mark async"></span><span data-i18n="mono.legendAsync">Queues and async</span></li>
+  <li><span class="mono-legend-mark release"></span><span data-i18n="mono.legendRelease">Build and release</span></li>
+</ul>
+
+<section class="mono-section" aria-labelledby="mono-runtime-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-runtime-heading" data-i18n="mono.runtimeSection">Architecture overview</h3>
+    <p class="mono-cost-tag" data-i18n="mono.costEstimate">Estimated monthly infrastructure: $25–30, depending on traffic</p>
+  </header>
+
+  <section class="mono-flow-group" aria-labelledby="mono-web-flow-heading">
+    <h4 class="mono-flow-title" id="mono-web-flow-heading" data-i18n="mono.webFlowTitle">Web and mobile to BFlow API</h4>
+    <div class="mono-flow-chain">
+      <article class="mono-node external">
+        <img class="mono-node-icon" src="favicon.svg" alt="">
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.frontend">BFlow frontend</h5>
+          <p>www.bflow-studio.com</p>
+          <p data-i18n="mono.frontendMeta">Web app and mobile clients</p>
+        </div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.dnsLookup">DNS lookup and proxied A</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/cloudflare-brand.svg" alt="">
+        <div class="mono-node-copy">
+          <h5>Cloudflare</h5>
+          <p data-i18n="mono.cloudflareRole">DNS proxy for api.bflow-studio.com</p>
+          <p data-i18n="mono.cloudflareMeta">Proxied A record targets the task public IP</p>
+        </div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.originRoute">Origin route through IGW</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/internet-gateway.svg" alt="">
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.igw">Internet Gateway</h5>
+          <p data-i18n="mono.igwRole">VPC edge; public route 0.0.0.0/0</p>
+        </div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.apiPort">TCP 8080</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy">
+          <h5>bflow-backend</h5>
+          <p data-i18n="mono.backendService">ECS service bflow-service</p>
+          <div class="mono-metrics">
+            <span class="mono-chip strong"><span data-i18n="mono.desired">Desired</span>&nbsp;1</span>
+            <span class="mono-chip strong"><span data-i18n="mono.running">Running</span>&nbsp;1</span>
+          </div>
+          <p data-i18n="mono.backendTaskMeta">Fargate; awsvpc; 0.25 vCPU; 1 GiB; public IPv4</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-mcp-setup-heading">
+    <h4 class="mono-flow-title" id="mono-mcp-setup-heading" data-i18n="mono.mcpSetupTitle">Frontend MCP setup</h4>
+    <p class="mono-flow-subtitle" data-i18n="mono.mcpSetupDescription">The settings page exposes the configured endpoint for supported MCP clients.</p>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node external">
+        <img class="mono-node-icon" src="favicon.svg" alt="">
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.frontendSettings">BFlow connector settings</h5>
+          <p data-i18n="mono.frontendMcpMeta">VITE_MCP_SERVER_URL; copy URL or open Claude connector</p>
+        </div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.copyUrl">Configured endpoint URL</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node external">
+        <span class="mono-node-icon mono-node-glyph" aria-hidden="true">MCP</span>
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.mcpClients">MCP clients</h5>
+          <p>Claude / ChatGPT / Gemini / Copilot</p>
+          <p data-i18n="mono.mcpClientsRole">External host apps and CLI clients</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-mcp-flow-heading">
+    <h4 class="mono-flow-title" id="mono-mcp-flow-heading" data-i18n="mono.mcpFlowTitle">MCP client to bflow-mcp</h4>
+    <div class="mono-flow-chain">
+      <article class="mono-node external">
+        <span class="mono-node-icon mono-node-glyph" aria-hidden="true">MCP</span>
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.mcpClients">MCP clients</h5>
+          <p data-i18n="mono.mcpRequest">Streamable HTTP request to /mcp</p>
+        </div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.mcpDns">DNS for mcp.bflow-studio.com</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/cloudflare-brand.svg" alt="">
+        <div class="mono-node-copy">
+          <h5>Cloudflare</h5>
+          <p data-i18n="mono.mcpProxyRole">Proxied A record for the MCP host</p>
+        </div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.originRoute">Origin route through IGW</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/internet-gateway.svg" alt="">
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.igw">Internet Gateway</h5>
+          <p data-i18n="mono.igwRole">VPC edge; public route 0.0.0.0/0</p>
+        </div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.mcpPort">TCP 8081</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy">
+          <h5>bflow-mcp</h5>
+          <p data-i18n="mono.mcpService">ECS service bflow-mcp</p>
+          <div class="mono-metrics">
+            <span class="mono-chip strong"><span data-i18n="mono.desired">Desired</span>&nbsp;1</span>
+            <span class="mono-chip strong"><span data-i18n="mono.running">Running</span>&nbsp;1</span>
+          </div>
+          <p data-i18n="mono.mcpTaskMeta">Fargate; awsvpc; 0.25 vCPU; 512 MiB; public IPv4</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</section>
+
+</div>
+
+<div id="mono-panel-auth" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-auth" data-monolith-panel="auth" hidden>
+<section class="mono-section" aria-labelledby="mono-auth-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-auth-heading" data-i18n="mono.authSection">Identity and authorization</h3>
+    <p data-i18n="mono.authRegion">Cognito user pool shared by web API and MCP</p>
+  </header>
+
+  <section class="mono-flow-group" aria-labelledby="mono-web-auth-heading">
+    <h4 class="mono-flow-title" id="mono-web-auth-heading" data-i18n="mono.webLoginTitle">Web sign-in</h4>
+    <div class="mono-flow-chain">
+      <article class="mono-node external">
+        <img class="mono-node-icon" src="favicon.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.browser">Browser</h5><p data-i18n="mono.loginStart">Starts authorization with PKCE</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.authorize">OAuth2 authorize</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node security">
+        <img class="mono-node-icon" src="pages/monolith/icons/cognito.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.cognitoHosted">Cognito Hosted UI</h5><p data-i18n="mono.cognitoRole">Authorization Code and PKCE</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.authCallback">Redirect with code</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node external">
+        <img class="mono-node-icon" src="favicon.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.frontendCallback">Frontend callback</h5><p data-i18n="mono.codeExchange">Exchanges code and verifier at Cognito</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.sessionExchange">Bearer JWT and session bootstrap</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.apiSession">BFlow API session route</h5><p>/api/v1/auth/session</p></div>
+      </article>
+    </div>
+    <p class="mono-callout" data-i18n="mono.webAuthNote">The API validates Cognito JWTs through the issuer and JWKS. The refresh token is held in an HttpOnly cookie.</p>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-mcp-auth-heading">
+    <h4 class="mono-flow-title" id="mono-mcp-auth-heading" data-i18n="mono.mcpOauthTitle">MCP authorization and tool call</h4>
+    <div class="mono-flow-chain">
+      <article class="mono-node external">
+        <span class="mono-node-icon mono-node-glyph" aria-hidden="true">MCP</span>
+        <div class="mono-node-copy"><h5 data-i18n="mono.mcpClients">MCP clients</h5><p data-i18n="mono.discovery">Protected-resource discovery and OAuth start</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.oauthProxy">/.well-known and /oauth/*</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5>bflow-mcp OAuth proxy</h5><p data-i18n="mono.oauthEndpoints">Public discovery, registration, authorize, callback and token routes</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.cognitoRedirect">Hosted UI redirect</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node security">
+        <img class="mono-node-icon" src="pages/monolith/icons/cognito.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.cognitoHosted">Cognito Hosted UI</h5><p data-i18n="mono.mcpScope">Access token audience mcp.bflow-studio.com</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.mcpJwt">Scoped access JWT</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.mcpProtected">bflow-mcp /mcp</h5><p data-i18n="mono.mcpProtectedRole">Streamable HTTP; JWT required</p></div>
+      </article>
+    </div>
+    <div class="mono-callout">
+      <strong data-i18n="mono.mcpScopesTitle">Cognito resource-server scopes</strong>
+      <div class="mono-chip-list mono-auth-scopes">
+        <span class="mono-chip">wallets.read</span><span class="mono-chip">transactions.read</span>
+        <span class="mono-chip">transactions.write</span><span class="mono-chip">budgets.read</span>
+        <span class="mono-chip">budgets.write</span><span class="mono-chip">recurring.read</span>
+        <span class="mono-chip">recurring.write</span><span class="mono-chip">categories.read</span>
+        <span class="mono-chip">dashboard.read</span>
+      </div>
+      <p data-i18n="mono.mcpAuthNote">The MCP service validates Cognito JWTs; tools forward the same bearer token to BFlow API. Authorization of user data remains in the API.</p>
+    </div>
+  </section>
+</section>
+
+</div>
+
+<div id="mono-panel-network" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-network" data-monolith-panel="network" hidden>
+<section class="mono-section" aria-labelledby="mono-network-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-network-heading" data-i18n="mono.networkSection">AWS network topology</h3>
+    <p data-i18n="mono.networkSummary">Shared ECS cluster, subnets and security group</p>
+  </header>
+  <div class="mono-aws-cloud">
+    <div class="mono-cloud-heading">
+      <h3 data-i18n="monolith.awsCloud">AWS Cloud</h3>
+      <span data-i18n="monolith.region">Region us-east-1</span>
+    </div>
+    <div class="mono-vpc">
+      <div class="mono-vpc-heading">
+        <img src="pages/monolith/icons/vpc.svg" alt="">
+        <h4 data-i18n="mono.vpc">VPC 10.0.0.0/16</h4>
+      </div>
+      <div class="mono-network-facts">
+        <article class="mono-fact">
+          <img src="pages/monolith/icons/internet-gateway.svg" alt="">
+          <div><h5 data-i18n="mono.igwPlacement">Internet Gateway placement</h5><p data-i18n="mono.igwPlacementDetail">Attached to the VPC outside subnet boundaries</p></div>
+        </article>
+        <article class="mono-fact">
+          <img src="pages/monolith/icons/public-subnet.svg" alt="">
+          <div><h5 data-i18n="mono.publicRouting">Public route table</h5><p data-i18n="mono.publicRoutingDetail">0.0.0.0/0 points to the Internet Gateway; public IPv4 is enabled for ECS tasks</p></div>
+        </article>
+        <article class="mono-fact">
+          <img src="pages/monolith/icons/private-subnet.svg" alt="">
+          <div><h5 data-i18n="mono.privateRouting">Private route tables</h5><p data-i18n="mono.privateRoutingDetail">No Internet Gateway route and no NAT Gateway are declared</p></div>
+        </article>
+        <article class="mono-fact">
+          <img src="pages/monolith/icons/iam.svg" alt="">
+          <div><h5 data-i18n="mono.securityGroup">Shared ECS security group</h5><p data-i18n="mono.securityGroupDetail">Ingress comes from ecs_ingress_rules; default TCP 8080 from 0.0.0.0/0. Egress allows all IPv4.</p></div>
+        </article>
+      </div>
+      <div class="mono-subnet-grid">
+        <article class="mono-subnet public">
+          <h5 data-i18n="mono.publicSubnetA">Public subnet A / us-east-1a</h5>
+          <p>10.0.1.0/24</p>
+          <small data-i18n="mono.publicSubnetDetail">In the ECS service subnet list; public IPv4 assignment enabled</small>
+        </article>
+        <article class="mono-subnet public">
+          <h5 data-i18n="mono.publicSubnetB">Public subnet B / us-east-1b</h5>
+          <p>10.0.2.0/24</p>
+          <small data-i18n="mono.publicSubnetDetail">In the ECS service subnet list; public IPv4 assignment enabled</small>
+        </article>
+        <article class="mono-subnet private">
+          <h5 data-i18n="mono.privateSubnetA">Private subnet A / us-east-1a</h5>
+          <p>10.0.10.0/24</p>
+          <small data-i18n="mono.privateSubnetDetail">No ECS tasks are placed here; no NAT route</small>
+        </article>
+        <article class="mono-subnet private">
+          <h5 data-i18n="mono.privateSubnetB">Private subnet B / us-east-1b</h5>
+          <p>10.0.20.0/24</p>
+          <small data-i18n="mono.privateSubnetDetail">No ECS tasks are placed here; no NAT route</small>
+        </article>
+      </div>
+      <p class="mono-callout" data-i18n="mono.placementNote">Each ECS service receives both public subnet IDs. Current live desired and running counts are one task for bflow-service and one for bflow-mcp; this does not mean one task per AZ.</p>
+    </div>
+    <p class="mono-source-note" data-i18n="mono.networkSourceNote">Terraform owns the VPC, routing, security group and shared cluster. ECS services and task definitions are registered by each repository's deploy workflow.</p>
+  </div>
+</section>
+
+</div>
+
+<div id="mono-panel-integrations" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-integrations" data-monolith-panel="integrations" hidden>
+<section class="mono-section" aria-labelledby="mono-integration-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-integration-heading" data-i18n="mono.integrationSection">Application integrations</h3>
+    <p data-i18n="mono.integrationSummary">External dependencies and AWS-managed services</p>
+  </header>
+
+  <section class="mono-flow-group" aria-labelledby="mono-mcp-api-heading">
+    <h4 class="mono-flow-title" id="mono-mcp-api-heading" data-i18n="mono.mcpApiTitle">MCP tools call BFlow API</h4>
+    <div class="mono-flow-chain mono-flow-three">
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5>bflow-mcp</h5><p data-i18n="mono.mcpRequest">Streamable HTTP request to /mcp</p></div>
+      </article>
+      <div class="mono-connector auth">
+        <span class="mono-connector-label" data-i18n="mono.forwardedToken">HTTPS; same bearer JWT forwarded</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/cloudflare-brand.svg" alt="">
+        <div class="mono-node-copy"><h5>Cloudflare</h5><p>api.bflow-studio.com</p></div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.originRoute">Origin route through IGW</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5>bflow-backend</h5><p data-i18n="mono.apiReceivesMcp">X-BFlow-Channel=mcp; actor=AGENT; authorization remains the JWT</p></div>
+      </article>
+    </div>
+    <p class="mono-callout" data-i18n="mono.mcpApiNote">bflow-mcp uses BFLOW_API_BASE_URL over HTTPS. It does not connect to Supabase or the monolith database directly.</p>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-db-heading">
+    <h4 class="mono-flow-title" id="mono-db-heading" data-i18n="mono.databaseTitle">Database</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.backend">BFlow API task</h5><p data-i18n="mono.apiDatabaseRole">Application database client</p></div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.postgresTls">PostgreSQL TLS / 5432</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node external">
+        <img class="mono-node-icon" src="assets/icons/supabase.svg" alt="">
+        <div class="mono-node-copy"><h5>Supabase</h5><p data-i18n="mono.supabaseRole">External PostgreSQL; db_provider=supabase</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-polar-heading">
+    <h4 class="mono-flow-title" id="mono-polar-heading" data-i18n="mono.polarTitle">Polar payments</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.backend">BFlow API task</h5><p data-i18n="mono.polarOutDesc">Creates checkout and subscription requests over HTTPS</p></div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.polarOutbound">Outbound HTTPS API</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node external">
+        <span class="mono-node-icon mono-node-glyph payment" aria-hidden="true">$</span>
+        <div class="mono-node-copy"><h5>Polar</h5><p data-i18n="mono.polarMode">Active provider; task definition has POLAR_ENV=sandbox</p></div>
+      </article>
+    </div>
+    <div class="mono-flow-chain mono-flow-three">
+      <article class="mono-node external">
+        <span class="mono-node-icon mono-node-glyph payment" aria-hidden="true">$</span>
+        <div class="mono-node-copy"><h5>Polar</h5><p data-i18n="mono.polarWebhook">Signed subscription webhook</p></div>
+      </article>
+      <div class="mono-connector async">
+        <span class="mono-connector-label">POST /api/v1/webhooks/polar</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node network">
+        <img class="mono-node-icon" src="pages/monolith/icons/cloudflare-brand.svg" alt="">
+        <div class="mono-node-copy"><h5>Cloudflare</h5><p>api.bflow-studio.com</p></div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.originRoute">Origin route through IGW</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5>bflow-backend</h5><p data-i18n="mono.webhookValidation">Validates Polar signature and handles event</p></div>
+      </article>
+    </div>
+  </section>
+
+</section>
+
+</div>
+
+<div id="mono-panel-storage" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-storage" data-monolith-panel="storage" hidden>
+<section class="mono-section" aria-labelledby="mono-storage-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-storage-heading" data-i18n="mono.storageSection">Files and asynchronous processing</h3>
+    <p data-i18n="mono.storageIntro">S3, SQS, Textract and SNS paths</p>
+  </header>
+
+  <section class="mono-flow-group" aria-labelledby="mono-files-heading">
+    <h4 class="mono-flow-title" id="mono-files-heading" data-i18n="mono.filesTitle">Private file storage</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node compute">
+        <img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.backend">BFlow API task</h5><p data-i18n="mono.s3Client">Reads and writes user objects</p></div>
+      </article>
+      <div class="mono-connector async">
+        <span class="mono-connector-label" data-i18n="mono.s3Access">S3 IAM policy; users/*</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node storage">
+        <img class="mono-node-icon" src="pages/monolith/icons/s3.svg" alt="">
+        <div class="mono-node-copy">
+          <h5 data-i18n="mono.s3">Amazon S3 files</h5>
+          <p data-i18n="mono.s3Security">Block Public Access; SSE-S3 AES256</p>
+          <p data-i18n="mono.s3Lifecycle">tmp/ objects expire after 1 day</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-ocr-heading">
+    <h4 class="mono-flow-title" id="mono-ocr-heading" data-i18n="mono.ocrHeading">Receipt OCR request and result</h4>
+    <ol class="mono-step-list" aria-label="Receipt OCR sequence" data-i18n-aria="a11y.ocrSteps">
+      <li class="mono-step"><span class="mono-step-number">1</span><img src="pages/monolith/icons/s3.svg" alt=""><h5 data-i18n="mono.ocr1Title">Store receipt</h5><p data-i18n="mono.ocr1">BFlow API stores the receipt image in private S3.</p></li>
+      <li class="mono-step"><span class="mono-step-number">2</span><img src="pages/monolith/icons/sqs.svg" alt=""><h5 data-i18n="mono.ocr2Title">Queue request</h5><p data-i18n="mono.ocr2">The API sends the receipt ID to encrypted SQS.</p></li>
+      <li class="mono-step"><span class="mono-step-number">3</span><img src="pages/monolith/icons/ecs.svg" alt=""><h5 data-i18n="mono.ocr3Title">Start analysis</h5><p data-i18n="mono.ocr3">The ECS worker consumes the request and starts asynchronous expense analysis.</p></li>
+      <li class="mono-step"><span class="mono-step-number">4</span><img src="assets/icons/textract.svg" alt=""><h5 data-i18n="mono.ocr4Title">Analyze in Textract</h5><p data-i18n="mono.ocr4">Textract reads the S3 object and publishes completion to the configured SNS topic.</p></li>
+      <li class="mono-step"><span class="mono-step-number">5</span><img src="pages/monolith/icons/sns.svg" alt=""><h5 data-i18n="mono.ocr5Title">Deliver result</h5><p data-i18n="mono.ocr5">SNS subscription forwards the completion notification to the SQS results queue.</p></li>
+      <li class="mono-step"><span class="mono-step-number">6</span><img src="pages/monolith/icons/ecs.svg" alt=""><h5 data-i18n="mono.ocr6Title">Persist result</h5><p data-i18n="mono.ocr6">The API consumes the result and saves extracted receipt fields.</p></li>
+    </ol>
+    <div class="mono-details-grid">
+      <article class="mono-detail-card">
+        <img src="pages/monolith/icons/sqs.svg" alt="">
+        <h5>bflow-receipt-ocr-requests</h5>
+        <p data-i18n="mono.ocrRequestConfig">120 s visibility; 4 d retention; managed encryption; DLQ after 5 receives.</p>
+      </article>
+      <article class="mono-detail-card">
+        <img src="pages/monolith/icons/sqs.svg" alt="">
+        <h5>bflow-receipt-ocr-results</h5>
+        <p data-i18n="mono.ocrResultsConfig">120 s visibility; 4 d retention; managed encryption; DLQ after 5 receives.</p>
+      </article>
+      <article class="mono-detail-card">
+        <img src="pages/monolith/icons/sqs.svg" alt="">
+        <h5 data-i18n="mono.gmailQueueTitle">Gmail imports queue</h5>
+        <p data-i18n="mono.gmailQueueConfig">900 s visibility; 4 d retention; DLQ after 5 receives; encrypted.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="mono-flow-group" aria-labelledby="mono-redrive-heading">
+    <h4 class="mono-flow-title" id="mono-redrive-heading" data-i18n="mono.dlqHeading">Queue redrive paths</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.requestQueue">OCR request queue</h5><p>maxReceiveCount=5</p></div></article>
+      <div class="mono-connector async"><span class="mono-connector-label" data-i18n="mono.redriveLabel">After 5 receives</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.requestDlq">OCR request DLQ</h5><p>bflow-receipt-ocr-requests-dlq</p></div></article>
+    </div>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.resultsQueue">OCR results queue</h5><p>maxReceiveCount=5</p></div></article>
+      <div class="mono-connector async"><span class="mono-connector-label" data-i18n="mono.redriveLabel">After 5 receives</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.resultsDlq">OCR results DLQ</h5><p>bflow-receipt-ocr-results-dlq</p></div></article>
+    </div>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.gmailQueueTitle">Gmail imports queue</h5><p>maxReceiveCount=5</p></div></article>
+      <div class="mono-connector async"><span class="mono-connector-label" data-i18n="mono.redriveLabel">After 5 receives</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sqs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.gmailDlq">Gmail imports DLQ</h5><p>bflow-gmail-imports-dlq</p></div></article>
+    </div>
+  </section>
+</section>
+
+</div>
+
+<div id="mono-panel-security" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-security" data-monolith-panel="security" hidden>
+<section class="mono-section" aria-labelledby="mono-security-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-security-heading" data-i18n="mono.securitySection">IAM boundaries</h3>
+    <p data-i18n="mono.securitySummary">Execution role and application task roles are distinct</p>
+  </header>
+  <div class="mono-details-grid">
+    <article class="mono-detail-card">
+      <img src="pages/monolith/icons/iam.svg" alt="">
+      <h5 data-i18n="mono.executionRole">ECS execution role</h5>
+      <p data-i18n="mono.executionRoleDetail">Pulls ECR images, writes awslogs and injects Secrets Manager values.</p>
+    </article>
+    <article class="mono-detail-card">
+      <img src="pages/monolith/icons/iam.svg" alt="">
+      <h5 data-i18n="mono.backendTaskRole">BFlow task role</h5>
+      <p data-i18n="mono.backendTaskRoleDetail">Scoped S3, SQS, Textract, SNS and SES actions; X-Ray permission is opt-in.</p>
+    </article>
+    <article class="mono-detail-card">
+      <img src="pages/monolith/icons/iam.svg" alt="">
+      <h5 data-i18n="mono.mcpTaskRole">MCP task role</h5>
+      <p data-i18n="mono.mcpTaskRoleDetail">No AWS permissions by default; bflow-mcp accesses financial data only through BFlow API.</p>
+    </article>
+  </div>
+  <section class="mono-flow-group" aria-labelledby="mono-secret-heading">
+    <h4 class="mono-flow-title" id="mono-secret-heading" data-i18n="mono.secretTitle">Runtime secret injection</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node security">
+        <img class="mono-node-icon" src="pages/monolith/icons/iam.svg" alt="">
+        <div class="mono-node-copy"><h5 data-i18n="mono.executionRole">ECS execution role</h5><p data-i18n="mono.executionSecretRole">Task startup reads secret values</p></div>
+      </article>
+      <div class="mono-connector">
+        <span class="mono-connector-label" data-i18n="mono.secretRead">GetSecretValue at task startup</span>
+        <span class="mono-connector-arrow" aria-hidden="true">→</span>
+      </div>
+      <article class="mono-node security">
+        <img class="mono-node-icon" src="pages/monolith/icons/secrets-manager.svg" alt="">
+        <div class="mono-node-copy"><h5>AWS Secrets Manager</h5><p data-i18n="mono.secretSet">Database, Polar and Gmail secret containers</p></div>
+      </article>
+    </div>
+    <p class="mono-callout" data-i18n="mono.secretNote">Terraform manages secret containers and IAM access. Secret values stay out of Terraform state and the repository.</p>
+  </section>
+</section>
+
+</div>
+
+<div id="mono-panel-observability" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-observability" data-monolith-panel="observability" hidden>
+<section class="mono-section" aria-labelledby="mono-observe-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-observe-heading" data-i18n="mono.observeSection">Logs, traces and alerts</h3>
+  </header>
+  <section class="mono-flow-group" aria-labelledby="mono-log-flow-heading">
+    <h4 class="mono-flow-title" id="mono-log-flow-heading" data-i18n="mono.logFlowTitle">Container logs</h4>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node compute"><img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt=""><div class="mono-node-copy"><h5>bflow-backend</h5><p data-i18n="mono.backendLogs">awslogs to /ecs/bflow</p></div></article>
+      <div class="mono-connector"><span class="mono-connector-label" data-i18n="mono.logRetention7">7 day retention</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/cloudwatch.svg" alt=""><div class="mono-node-copy"><h5>Amazon CloudWatch Logs</h5><p data-i18n="mono.logsService">Regional log group</p></div></article>
+    </div>
+    <div class="mono-flow-chain mono-flow-two">
+      <article class="mono-node compute"><img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt=""><div class="mono-node-copy"><h5>bflow-mcp</h5><p data-i18n="mono.mcpLogs">awslogs to /ecs/bflow-mcp</p></div></article>
+      <div class="mono-connector"><span class="mono-connector-label" data-i18n="mono.logRetention14">14 day retention</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/cloudwatch.svg" alt=""><div class="mono-node-copy"><h5>Amazon CloudWatch Logs</h5><p data-i18n="mono.logsService">Regional log group</p></div></article>
+    </div>
+  </section>
+  <div class="mono-flow-chain mono-flow-three">
+    <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/cloudwatch.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.cloudwatchAlarms">CloudWatch metrics and alarms</h5><p data-i18n="mono.alarmMetrics">HTTP 5xx, p95 latency, CPU, memory and stopped tasks</p></div></article>
+    <div class="mono-connector async"><span class="mono-connector-label" data-i18n="mono.alertTopic">SNS alerts topic</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+    <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/sns.svg" alt=""><div class="mono-node-copy"><h5>Amazon SNS</h5><p data-i18n="mono.emailSubscription">Email subscription from Terraform input alert_email</p></div></article>
+    <div class="mono-connector async"><span class="mono-connector-label" data-i18n="mono.emailAlert">Alarm email</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+    <article class="mono-node external"><span class="mono-node-icon mono-node-glyph" aria-hidden="true">@</span><div class="mono-node-copy"><h5 data-i18n="mono.emailRecipient">Email recipient</h5><p data-i18n="mono.emailConditional">Subscription exists when alert_email is set</p></div></article>
+  </div>
+  <div class="mono-flow-chain mono-flow-two">
+    <article class="mono-node compute"><img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.adot">ADOT Java agent</h5><p data-i18n="mono.adotConditional">Monolith trace export when OTEL_ENABLED=true</p></div></article>
+    <div class="mono-connector"><span class="mono-connector-label" data-i18n="mono.traceExport">OTLP HTTP / v1/traces</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+    <article class="mono-node"><img class="mono-node-icon" src="assets/icons/xray.svg" alt=""><div class="mono-node-copy"><h5>AWS X-Ray</h5><p data-i18n="mono.xrayRegion">us-east-1 trace endpoint</p></div></article>
+  </div>
+  <p class="mono-callout" data-i18n="mono.telemetryNote">X-Ray access is gated by the Terraform task-role setting otel_traces_enabled. The deploy workflow defaults OTEL_ENABLED to false.</p>
+</section>
+
+</div>
+
+<div id="mono-panel-delivery" class="mono-tab-panel" role="tabpanel" aria-labelledby="mono-tab-delivery" data-monolith-panel="delivery" hidden>
+<section class="mono-section" aria-labelledby="mono-deploy-heading">
+  <header class="mono-section-heading">
+    <h3 id="mono-deploy-heading" data-i18n="mono.deliverySection">Build and deployment</h3>
+    <p data-i18n="mono.deliverySummary">Same build and deployment process for both repositories</p>
+  </header>
+
+  <section class="mono-flow-group" aria-labelledby="mono-delivery-flow-heading">
+    <h4 class="mono-flow-title" id="mono-delivery-flow-heading" data-i18n="mono.sharedWorkflow">Shared release sequence</h4>
+    <div class="mono-flow-chain">
+      <article class="mono-node external"><img class="mono-node-icon" src="pages/monolith/icons/github-brand.svg" alt=""><div class="mono-node-copy"><h5>GitHub Actions</h5><p>BFlow-Financial-Engine / deploy.yml</p><p>bflow-mcp / deploy.yml</p></div></article>
+      <div class="mono-connector release"><span class="mono-connector-label" data-i18n="mono.oidcExchange">OIDC token</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node security"><img class="mono-node-icon" src="pages/monolith/icons/iam.svg" alt=""><div class="mono-node-copy"><h5 data-i18n="mono.oidcRoles">IAM OIDC roles</h5><p data-i18n="mono.githubTrust">Separate trust per repository and production environment</p></div></article>
+      <div class="mono-connector release"><span class="mono-connector-label" data-i18n="mono.pushImage">Immutable SHA image</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node"><img class="mono-node-icon" src="pages/monolith/icons/ecr.svg" alt=""><div class="mono-node-copy"><h5>Amazon ECR</h5><p data-i18n="mono.ecrBackendDetail">bflow-backend: scan on push; immutable tags</p><p data-i18n="mono.ecrMcpDetail">bflow-mcp: AES256 encryption; immutable tags</p></div></article>
+      <div class="mono-connector release"><span class="mono-connector-label" data-i18n="mono.registerDeploy">Register task definition and update service</span><span class="mono-connector-arrow" aria-hidden="true">→</span></div>
+      <article class="mono-node compute"><img class="mono-node-icon" src="pages/monolith/icons/ecs.svg" alt=""><div class="mono-node-copy"><h5>bflow-cluster</h5><p data-i18n="mono.deployBackendTarget">bflow-service: BFlow API</p><p data-i18n="mono.deployMcpTarget">bflow-mcp: MCP service</p></div></article>
+    </div>
+    <p class="mono-flow-subtitle" data-i18n="mono.workflowTrigger">Runs on pushes to main and manual workflow_dispatch in either repository.</p>
+  </section>
+
+  <p class="mono-source-note" data-i18n="mono.deploymentOwnership">Terraform manages shared networking, cluster, roles and ECR. The workflows register task definitions and create or update ECS services with desired count 1.</p>
+  <p class="mono-callout" data-i18n="mono.dnsSyncNote">Cloudflare proxy is enabled by the DNS record update payload. Terraform DNS-sync Lambdas are opt-in and default to disabled, so they are not drawn as active runtime components.</p>
+</section>
+
+</div>

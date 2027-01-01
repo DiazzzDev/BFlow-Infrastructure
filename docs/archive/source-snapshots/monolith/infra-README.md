@@ -50,7 +50,7 @@ This works in PowerShell, Command Prompt, and POSIX shells without a wrapper.
    terraform -chdir=infra/terraform apply
    ```
 
-6. Put the database, Wompi, Firebase, and (if enabled) Cloudflare values into
+6. Put the database, Wompi, and (if enabled) Cloudflare values into
    the existing Secrets Manager secrets. Terraform owns only the secret
    containers and access policies.
 

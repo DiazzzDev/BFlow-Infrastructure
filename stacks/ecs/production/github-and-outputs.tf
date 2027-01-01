@@ -185,7 +185,6 @@ output "secret_arns" {
     RDS_SECRET_ARN      = aws_secretsmanager_secret.database.arn
     WOMPI_SECRET_ARN    = aws_secretsmanager_secret.wompi.arn
     POLAR_SECRET_ARN    = aws_secretsmanager_secret.polar.arn
-    FIREBASE_SECRET_ARN = aws_secretsmanager_secret.firebase.arn
     GMAIL_SECRET_ARN    = aws_secretsmanager_secret.gmail.arn
   }
 }

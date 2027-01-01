@@ -213,7 +213,6 @@ resource "aws_lambda_function" "subscription_reminders" { # nosemgrep: terraform
       POLAR_PRODUCT_ID_PRO_YEARLY             = var.polar_product_id_pro_yearly
       POLAR_APP_BASE_URL                      = var.email_frontend_url
       AWS_SES_FROM_EMAIL_PARAMETER_NAME       = var.ses_from_email_parameter_name
-      FCM_SERVICE_ACCOUNT_JSON_PARAMETER_NAME = var.fcm_service_account_json_parameter_name
       APP_FRONTEND_URL                        = var.email_frontend_url
       APP_EMAIL_LOGO_URL                      = var.email_logo_url
       SUPPORT_EMAIL                           = var.support_email

@@ -28,20 +28,20 @@ These are initial proposals only. They are intentionally absent from Terraform c
 
 | Function group | Proposed reserved concurrency |
 | --- | ---: |
-| `authz` | **PROPUESTO: 10** |
-| `public_api` (each of legal/contact/auth) | **PROPUESTO: 5 each** |
-| `read_api` (each of 11 domains) | **PROPUESTO: 2 each** |
-| `write_api` (each of 9 domains) | **PROPUESTO: 2 each** |
-| `subscription_webhooks` | **PROPUESTO: 5** |
-| `receipt_ocr` request/result workers | **PROPUESTO: 2 each** |
-| `maintenance` | **PROPUESTO: 1** (already configured) |
-| `recurring` | **PROPUESTO: 1** |
-| `gmail_jobs` | **PROPUESTO: 1** (already configured) |
-| `gmail_auto_sync` | **PROPUESTO: 5** (already configured) |
-| `gmail_import` | **PROPUESTO: 2** |
-| `subscription_jobs` | **PROPUESTO: 1** (already configured) |
-| `subscription_reminders` | **PROPUESTO: 5** (already configured) |
-| MCP Lambda | **PROPUESTO: 5** |
+| `authz` | **PROPOSED: 10** |
+| `public_api` (each of legal/contact/auth) | **PROPOSED: 5 each** |
+| `read_api` (each of 11 domains) | **PROPOSED: 2 each** |
+| `write_api` (each of 9 domains) | **PROPOSED: 2 each** |
+| `subscription_webhooks` | **PROPOSED: 5** |
+| `receipt_ocr` request/result workers | **PROPOSED: 2 each** |
+| `maintenance` | **PROPOSED: 1** (already configured) |
+| `recurring` | **PROPOSED: 1** |
+| `gmail_jobs` | **PROPOSED: 1** (already configured) |
+| `gmail_auto_sync` | **PROPOSED: 5** (already configured) |
+| `gmail_import` | **PROPOSED: 2** |
+| `subscription_jobs` | **PROPOSED: 1** (already configured) |
+| `subscription_reminders` | **PROPOSED: 5** (already configured) |
+| MCP Lambda | **PROPOSED: 5** |
 
 For the database-backed read and write groups, two concurrent invocations per function with the configured one-connection pool cap the theoretical application-side pool at 40 connections. Confirm headroom for ECS and administrative clients before approval.
 

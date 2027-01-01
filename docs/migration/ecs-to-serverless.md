@@ -1,13 +1,13 @@
-# Convivencia ECS y Serverless
+# ECS and Serverless coexistence
 
-Serverless permanece experimental y tiene un stack Terraform y un state
-separados del ECS. El backend remoto actual usa la clave
-`bflow-serverless/production.tfstate`, que se conserva al llevar el stack a este
-repo. El monolito ECS sigue siendo el servicio productivo durante esta
-extracción. No se hace corte de tráfico, cambio de DNS ni `apply` como parte de
-la migración de repositorio.
+Serverless remains experimental and has a Terraform stack and state separate
+from ECS. Its existing remote backend uses the key
+`bflow-serverless/production.tfstate`, which remains in use when the stack is
+moved into this repository. The ECS monolith remains the production service
+during this repository extraction. This repository migration does not cut
+traffic, change DNS, or run `apply`.
 
-Antes de un corte futuro, confirma paridad de rutas, jobs, autorizaciones,
-observabilidad, acceso a Supabase y la ruta exacta de regreso a ECS. Para
-revertir tráfico, sigue el apartado Serverless de
+Before a future cutover, verify route, job, authorization, and observability
+parity, Supabase access, and the exact path back to ECS. To roll back traffic,
+follow the Serverless section of
 [rollback-procedure.md](rollback-procedure.md).

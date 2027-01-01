@@ -345,7 +345,6 @@ resource "aws_lambda_function" "gmail_import" { # nosemgrep: terraform.aws.secur
       APP_EMAIL_LOGO_URL                      = var.email_logo_url
       SUPPORT_EMAIL                           = var.support_email
       AWS_SES_FROM_EMAIL_PARAMETER_NAME       = var.ses_from_email_parameter_name
-      FCM_SERVICE_ACCOUNT_JSON_PARAMETER_NAME = var.fcm_service_account_json_parameter_name
       RECEIPT_STORAGE_BUCKET                  = var.receipt_storage_bucket
       RECEIPT_OCR_RESULTS_TOPIC_ARN           = aws_sns_topic.receipt_ocr_results.arn
       TEXTRACT_NOTIFICATION_ROLE_ARN          = aws_iam_role.textract_notification.arn

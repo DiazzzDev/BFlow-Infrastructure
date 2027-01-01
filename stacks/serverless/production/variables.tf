@@ -302,16 +302,6 @@ variable "ses_from_email_parameter_name" {
   }
 }
 
-variable "fcm_service_account_json_parameter_name" {
-  description = "SSM SecureString parameter name containing the Firebase service account JSON."
-  type        = string
-  default     = "/bflow/serverless/notifications/fcm-service-account-json"
-  validation {
-    condition     = startswith(var.fcm_service_account_json_parameter_name, "/") && !strcontains(var.fcm_service_account_json_parameter_name, "*")
-    error_message = "The FCM service account parameter name must be an absolute path without wildcards."
-  }
-}
-
 variable "ses_from_identity_arn" {
   description = "SES identity ARN that scopes SendEmail to the configured sender."
   type        = string

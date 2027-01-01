@@ -153,7 +153,7 @@ legend [position: bottom] {
 // 5. Textract publishes completion to SNS; SNS delivers the notification to the result queue.
 // 6. The monolith polls the result queue, fetches the Textract result, and persists it for review.
 //
-// POR CONFIRMAR:
+// TO CONFIRM:
 // - Current AWS desired/running counts. Last observed ECS snapshot: bflow-service 1/1 and bflow-mcp 1/1; AWS CLI credentials are unavailable for a fresh read.
 // - Current task placement AZ and subnet IDs; Terraform configures both public subnets as the placement pool.
 // - Whether either optional DNS-sync stack is enabled in the applied state; both Terraform variables default to false.

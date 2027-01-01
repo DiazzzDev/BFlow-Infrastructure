@@ -6,6 +6,7 @@ stacks=(
   "stacks/ecs/production"
   "stacks/ecs/mcp/production"
   "stacks/serverless/production"
+  "stacks/serverless/mcp/production"
 )
 
 serverless_stack="${repo_root}/stacks/serverless/production"

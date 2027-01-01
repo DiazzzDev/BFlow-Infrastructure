@@ -397,8 +397,6 @@ locals {
     "GET /api/v1/notifications"                     = "notifications"
     "GET /api/v1/notifications/unread-count"        = "notifications"
     "PATCH /api/v1/notifications/{id}/read"         = "notifications"
-    "POST /api/v1/notifications/devices"            = "notifications"
-    "DELETE /api/v1/notifications/devices"          = "notifications"
   }
   account_lifecycle_route_keys = toset([
     "GET /api/v1/users/{userId}/picture",
@@ -510,7 +508,6 @@ locals {
       RECEIPT_STORAGE_BUCKET                  = var.receipt_storage_bucket
       RECEIPT_OCR_REQUESTS_QUEUE_URL          = aws_sqs_queue.receipt_ocr_requests.url
       AWS_SES_FROM_EMAIL_PARAMETER_NAME       = var.ses_from_email_parameter_name
-      FCM_SERVICE_ACCOUNT_JSON_PARAMETER_NAME = var.fcm_service_account_json_parameter_name
       APP_FRONTEND_URL                        = var.email_frontend_url
       APP_EMAIL_LOGO_URL                      = var.email_logo_url
       SUPPORT_EMAIL                           = var.support_email

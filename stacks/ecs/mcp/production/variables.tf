@@ -27,15 +27,9 @@ variable "shared_public_subnet_names" {
   default     = ["bflow-public-a", "bflow-public-b"]
 }
 
-variable "shared_event_rule_name" {
-  type        = string
-  description = "Legacy ECS Task State Change rule, retained as a compatibility target during the DNS event migration."
-  default     = "bflow-ecs-task-state-change"
-}
-
 variable "shared_service_action_event_rule_name" {
   type        = string
-  description = "ECS Service Action rule owned by the monolith; both DNS Lambdas attach to it and filter their exact service ARN."
+  description = "Shared ECS Service Action rule owned by the monolith and created before enabling MCP DNS sync."
   default     = "bflow-ecs-service-steady-state"
 }
 
@@ -257,7 +251,7 @@ variable "dns_sync_secret_name" {
 
 variable "dns_sync_event_target_id" {
   type        = string
-  description = "Target id on the retained legacy task-state rule."
+  description = "Existing MCP EventBridge target ID, retained while moving it to the shared service-action rule."
   default     = "2"
 }
 

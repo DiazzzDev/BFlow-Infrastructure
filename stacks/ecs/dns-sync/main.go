@@ -48,7 +48,7 @@ type cloudflareDNSRecord struct {
 }
 
 type cloudflareRecordResponse struct {
-	Success bool               `json:"success"`
+	Success bool                `json:"success"`
 	Result  cloudflareDNSRecord `json:"result"`
 	Errors  []struct {
 		Message string `json:"message"`
@@ -75,17 +75,17 @@ type secretsAPI interface {
 }
 
 type handlerDeps struct {
-	ecsClient     ecsAPI
-	ec2Client     ec2API
-	secretsClient secretsAPI
-	httpClient    *http.Client
+	ecsClient         ecsAPI
+	ec2Client         ec2API
+	secretsClient     secretsAPI
+	httpClient        *http.Client
 	cloudflareAPIBase string
 
-	ecsClusterName      string
-	ecsServiceName      string
-	cloudflareSecretARN string
-	cloudflareZoneID    string
-	cloudflareRecordID  string
+	ecsClusterName       string
+	ecsServiceName       string
+	cloudflareSecretARN  string
+	cloudflareZoneID     string
+	cloudflareRecordID   string
 	cloudflareRecordName string
 }
 
@@ -192,9 +192,12 @@ func containsServiceResource(resources []string, clusterName, serviceName string
 	return false
 }
 
-func isHealthyRunningTask(task *ecstypes.Task) bool {
+func isEligibleRunningTask(task *ecstypes.Task) bool {
+	// ECS reports UNKNOWN for tasks without a container health check. A
+	// SERVICE_STEADY_STATE event confirms the service is stable, so reject
+	// only tasks explicitly marked unhealthy.
 	return task != nil && task.LastStatus != nil && *task.LastStatus == "RUNNING" &&
-		task.HealthStatus == ecstypes.HealthStatusHealthy
+		task.HealthStatus != ecstypes.HealthStatusUnhealthy
 }
 
 func (d *handlerDeps) currentTaskENI(ctx context.Context) (string, error) {
@@ -240,7 +243,7 @@ func (d *handlerDeps) lookupNewestTaskENI(ctx context.Context) (string, error) {
 	var newest *ecstypes.Task
 	for i := range describeOutput.Tasks {
 		task := &describeOutput.Tasks[i]
-		if !isHealthyRunningTask(task) {
+		if !isEligibleRunningTask(task) {
 			continue
 		}
 		if newest == nil || taskTimestamp(task).After(taskTimestamp(newest)) {
@@ -299,9 +302,9 @@ func (d *handlerDeps) getPublicIPWithRetry(ctx context.Context, eniID string) (s
 
 func (d *handlerDeps) getCloudflareConfig(ctx context.Context) (*cloudflareConfig, error) {
 	for key, value := range map[string]string{
-		"CLOUDFLARE_ZONE_ID":           d.cloudflareZoneID,
-		"CLOUDFLARE_DNS_RECORD_ID":     d.cloudflareRecordID,
-		"CLOUDFLARE_DNS_RECORD_NAME":   d.cloudflareRecordName,
+		"CLOUDFLARE_ZONE_ID":         d.cloudflareZoneID,
+		"CLOUDFLARE_DNS_RECORD_ID":   d.cloudflareRecordID,
+		"CLOUDFLARE_DNS_RECORD_NAME": d.cloudflareRecordName,
 	} {
 		if strings.TrimSpace(value) == "" {
 			return nil, fmt.Errorf("required environment variable %s is empty", key)
