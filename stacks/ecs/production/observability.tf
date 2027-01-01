@@ -1,12 +1,12 @@
 variable "alert_email" {
   type        = string
-  description = "Email que recibe las alarmas de CloudWatch (SNS)."
+  description = "Email address that receives CloudWatch alarms (SNS)."
 }
 
 variable "latency_p95_threshold_us" {
   type        = number
   default     = 1500000
-  description = "Umbral de latencia p95 en microsegundos. Valor inicial, ajustar tras medir."
+  description = "p95 latency threshold in microseconds. Initial value; adjust after measuring."
 }
 
 locals {
@@ -57,7 +57,7 @@ resource "aws_cloudwatch_log_metric_filter" "http_latency" {
   }
 }
 
-# Latido: cualquier línea de access log (incluye el probe GET /).
+# Heartbeat: any access log line (including the GET / probe).
 resource "aws_cloudwatch_log_metric_filter" "access_lines" {
   name           = "bflow-access-lines"
   log_group_name = local.app_log_group
@@ -74,7 +74,7 @@ resource "aws_cloudwatch_log_metric_filter" "access_lines" {
 # ---------- Alarmas ----------
 resource "aws_cloudwatch_metric_alarm" "http_5xx" {
   alarm_name          = "bflow-http-5xx"
-  alarm_description   = "5xx persistentes en la API (>=3 por 5 min, 2 de 3 periodos)."
+  alarm_description   = "Persistent API 5xx errors (>=3 in 5 minutes, 2 of 3 periods)."
   namespace           = local.metric_ns
   metric_name         = "Http5xx"
   statistic           = "Sum"
@@ -90,7 +90,7 @@ resource "aws_cloudwatch_metric_alarm" "http_5xx" {
 
 resource "aws_cloudwatch_metric_alarm" "http_latency_p95" {
   alarm_name          = "bflow-http-latency-p95"
-  alarm_description   = "Latencia p95 de la API sobre el umbral durante 15 min."
+  alarm_description   = "API p95 latency above threshold for 15 minutes."
   namespace           = local.metric_ns
   metric_name         = "HttpLatencyUs"
   extended_statistic  = "p95"
@@ -105,10 +105,10 @@ resource "aws_cloudwatch_metric_alarm" "http_latency_p95" {
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
 
-# 6 periodos de 5 min: el arranque satura la CPU ~5-10 min en cada deploy.
+# Six 5-minute periods: startup saturates CPU for about 5–10 minutes on each deploy.
 resource "aws_cloudwatch_metric_alarm" "cpu_high" {
   alarm_name          = "bflow-cpu-high"
-  alarm_description   = "CPU del servicio >80% durante 30 min."
+  alarm_description   = "Service CPU >80% for 30 minutes."
   namespace           = "AWS/ECS"
   metric_name         = "CPUUtilization"
   dimensions          = local.ecs_dims
@@ -125,7 +125,7 @@ resource "aws_cloudwatch_metric_alarm" "cpu_high" {
 
 resource "aws_cloudwatch_metric_alarm" "memory_high" {
   alarm_name          = "bflow-memory-high"
-  alarm_description   = "Memoria del servicio >85% durante 15 min."
+  alarm_description   = "Service memory >85% for 15 minutes."
   namespace           = "AWS/ECS"
   metric_name         = "MemoryUtilization"
   dimensions          = local.ecs_dims
@@ -159,7 +159,7 @@ resource "aws_cloudwatch_dashboard" "bflow" {
       {
         type = "metric", x = 12, y = 0, width = 12, height = 6
         properties = {
-          title  = "Latencia API (microsegundos)"
+          title  = "API latency (microseconds)"
           region = var.aws_region
           view   = "timeSeries"
           period = 300
@@ -183,7 +183,7 @@ resource "aws_cloudwatch_dashboard" "bflow" {
       {
         type = "metric", x = 12, y = 6, width = 12, height = 6
         properties = {
-          title   = "Memoria (%)"
+          title   = "Memory (%)"
           region  = var.aws_region
           view    = "timeSeries"
           stat    = "Average"
@@ -199,7 +199,7 @@ data "aws_caller_identity" "alerts" {}
 
 resource "aws_cloudwatch_event_rule" "task_failed" {
   name        = "bflow-ecs-task-failed"
-  description = "Tasks de bflow-service detenidas por fallo (no por reemplazo de deploy)."
+  description = "bflow-service tasks stopped because of a failure (not a deployment replacement)."
   event_pattern = jsonencode({
     source        = ["aws.ecs"]
     "detail-type" = ["ECS Task State Change"]

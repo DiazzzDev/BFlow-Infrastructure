@@ -104,7 +104,6 @@ resource "aws_lambda_function" "recurring" { # nosemgrep: terraform.aws.security
       DB_POOL_MAX_CONNS                       = tostring(var.db_pool_max_conns)
       LOG_LEVEL                               = "INFO"
       AWS_SES_FROM_EMAIL_PARAMETER_NAME       = var.ses_from_email_parameter_name
-      FCM_SERVICE_ACCOUNT_JSON_PARAMETER_NAME = var.fcm_service_account_json_parameter_name
       APP_FRONTEND_URL                        = var.email_frontend_url
       APP_EMAIL_LOGO_URL                      = var.email_logo_url
       SUPPORT_EMAIL                           = var.support_email
@@ -128,6 +127,10 @@ resource "aws_scheduler_schedule" "recurring" {
     arn      = aws_lambda_function.recurring.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "recurring-transactions" } })
+
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
 
     retry_policy {
       maximum_event_age_in_seconds = 3600

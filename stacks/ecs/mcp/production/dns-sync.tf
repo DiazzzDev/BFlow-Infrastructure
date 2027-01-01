@@ -1,14 +1,10 @@
-# Same binary as the monolith's dns-sync (one Go source, in the monolith repo),
-# deployed as a second function pointed at bflow-mcp (ECS_SERVICE_NAME) and
-# attached as an extra
-# target on the monolith's EventBridge rule. The Lambda filters by
-# detail.group == "service:<ECS_SERVICE_NAME>", so each function ignores the
-# other service's tasks.
+# The MCP Lambda uses the shared source in stacks/ecs/dns-sync. Its environment
+# pins it to bflow-mcp and one DNS record. Both DNS Lambdas consume the
+# monolith-owned ECS Service Action rule, and each handler filters its service.
 
-# Terraform owns the secret container, never its value. Put the Cloudflare
-# credentials (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ZONE_ID,
-# CLOUDFLARE_DNS_RECORD_ID, CLOUDFLARE_DNS_RECORD_NAME) in it with the AWS CLI
-# or console so they never enter local Terraform state.
+# Terraform owns the secret container, never its value. Store only
+# CLOUDFLARE_API_TOKEN here; the zone and record IDs/names are per-Lambda
+# environment variables so each function can update only its assigned record.
 resource "aws_secretsmanager_secret" "cloudflare_dns" {
   count                   = var.dns_sync_enabled ? 1 : 0
   name                    = var.dns_sync_secret_name
@@ -97,9 +93,12 @@ resource "aws_lambda_function" "dns_sync" {
 
   environment {
     variables = {
-      ECS_CLUSTER_NAME      = data.aws_ecs_cluster.shared.cluster_name
-      ECS_SERVICE_NAME      = var.ecs_service_name
-      CLOUDFLARE_SECRET_ARN = aws_secretsmanager_secret.cloudflare_dns[0].arn
+      ECS_CLUSTER_NAME           = data.aws_ecs_cluster.shared.cluster_name
+      ECS_SERVICE_NAME           = var.ecs_service_name
+      CLOUDFLARE_SECRET_ARN      = aws_secretsmanager_secret.cloudflare_dns[0].arn
+      CLOUDFLARE_ZONE_ID         = var.dns_sync_cloudflare_zone_id
+      CLOUDFLARE_DNS_RECORD_ID   = var.dns_sync_cloudflare_record_id
+      CLOUDFLARE_DNS_RECORD_NAME = var.dns_sync_cloudflare_record_name
     }
   }
 
@@ -108,7 +107,7 @@ resource "aws_lambda_function" "dns_sync" {
 
     precondition {
       condition     = var.dns_sync_zip_path != null && fileexists(var.dns_sync_zip_path)
-      error_message = "dns_sync_zip_path must point to an existing lambda_function.zip (build it from BFlow-Financial-Engine/infra/dns-sync, see README)."
+      error_message = "dns_sync_zip_path must point to the built shared lambda_function.zip in stacks/ecs/dns-sync/.build."
     }
   }
 }
@@ -119,12 +118,12 @@ resource "aws_lambda_permission" "eventbridge" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.dns_sync[0].function_name
   principal     = "events.amazonaws.com"
-  source_arn    = local.shared_event_rule_arn
+  source_arn    = local.shared_service_action_event_rule_arn
 }
 
 resource "aws_cloudwatch_event_target" "dns_sync" {
   count     = var.dns_sync_enabled ? 1 : 0
-  rule      = var.shared_event_rule_name
+  rule      = var.shared_service_action_event_rule_name
   target_id = var.dns_sync_event_target_id
   arn       = aws_lambda_function.dns_sync[0].arn
 }

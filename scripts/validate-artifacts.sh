@@ -16,4 +16,7 @@ while IFS= read -r -d '' file; do
   node --check "${file}"
 done < <(find website/assets/js -type f -name '*.js' -print0)
 
-echo "JSON, shell and website JavaScript checks passed."
+node --check scripts/embed-monolith.mjs
+node scripts/embed-monolith.mjs --check
+
+echo "JSON, shell, website JavaScript and diagram embed checks passed."

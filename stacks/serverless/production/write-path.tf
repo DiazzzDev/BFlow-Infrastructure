@@ -8,7 +8,6 @@ locals {
   }
   notification_parameter_names = compact([
     var.ses_from_email_parameter_name,
-    var.fcm_service_account_json_parameter_name,
   ])
   notification_parameter_arns = [
     for name in local.notification_parameter_names : "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${name}"
@@ -243,8 +242,6 @@ resource "aws_lambda_function" "write_api" { # nosemgrep: terraform.aws.security
       APP_FRONTEND_URL                  = var.email_frontend_url
       APP_EMAIL_LOGO_URL                = var.email_logo_url
       SUPPORT_EMAIL                     = var.support_email
-      } : {}, each.key == "expenses" ? {
-      FCM_SERVICE_ACCOUNT_JSON_PARAMETER_NAME = var.fcm_service_account_json_parameter_name
       } : {}, each.key == "subscriptions" ? {
       POLAR_ACCESS_TOKEN_PARAMETER_NAME = var.polar_access_token_parameter_name
       POLAR_ENVIRONMENT                 = var.polar_environment

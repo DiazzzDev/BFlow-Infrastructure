@@ -114,10 +114,6 @@ import {
   id = "arn:aws:secretsmanager:us-east-1:865614240420:secret:bflow/wompi-BNx49c"
 }
 import {
-  to = aws_secretsmanager_secret.firebase
-  id = "arn:aws:secretsmanager:us-east-1:865614240420:secret:bflow/firebase-P54NuB"
-}
-import {
   to = aws_budgets_budget.monthly
   id = "865614240420:bflow-monthly-budget"
 }

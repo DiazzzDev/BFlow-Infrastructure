@@ -53,6 +53,9 @@ import {
 # }
 
 # --- dns_sync_enabled = true ---
+# AWS currently attaches the existing MCP target and invoke permission to the
+# task-state rule. Import them with these IDs; after the monolith stack creates
+# the service-action rule, Terraform moves both resources to that rule.
 # import {
 #   to = aws_secretsmanager_secret.cloudflare_dns[0]
 #   id = "<secret-arn>"

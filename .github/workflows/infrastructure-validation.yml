@@ -41,6 +41,32 @@ jobs:
         run: bash ./scripts/validate-repo-hygiene.sh
       - name: Validate JSON, shell and website JavaScript
         run: bash ./scripts/validate-artifacts.sh
+      - name: Install Checkov
+        run: python -m pip install --disable-pip-version-check checkov==3.4.20
+      - name: Audit infrastructure and GitHub Actions with Checkov
+        run: checkov --config-file .checkov.yaml -d .
+
+  serverless-contracts:
+    name: Check Serverless code against central Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out infrastructure repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out Serverless application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DiazzzDev/BFlow-Financial-Engine-Serverless
+          ref: main
+          path: serverless-source
+          token: ${{ secrets.SERVERLESS_REPOSITORY_READ_TOKEN || github.token }}
+      - name: Check app-to-infrastructure contracts
+        env:
+          SERVERLESS_ROOT: ${{ github.workspace }}/serverless-source
+          SERVERLESS_TERRAFORM_DIR: ${{ github.workspace }}/stacks/serverless/production
+        run: |
+          python3 scripts/serverless/check_endpoint_map.py
+          python3 scripts/serverless/check_lambda_config.py
+          python3 -m unittest discover -s scripts/serverless -p 'test_*.py'
 
   test-dns-sync:
     name: Test DNS sync Lambdas
@@ -52,10 +78,6 @@ jobs:
         uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
         with:
           go-version-file: stacks/ecs/dns-sync/go.mod
-          cache-dependency-path: |
-            stacks/ecs/dns-sync/go.sum
-            stacks/ecs/mcp/dns-sync/go.sum
+          cache-dependency-path: stacks/ecs/dns-sync/go.sum
       - name: Run DNS sync tests
-        run: |
-          go -C stacks/ecs/dns-sync test ./...
-          go -C stacks/ecs/mcp/dns-sync test ./...
+        run: go -C stacks/ecs/dns-sync test ./...

@@ -238,7 +238,7 @@ variable "manage_cognito_client" {
 
 variable "dns_sync_enabled" {
   type        = bool
-  description = "Creates the existing low-cost EventBridge/Lambda DNS updater after its zip and secret exist."
+  description = "Creates the monolith DNS-sync Lambda; the shared ECS Service Action rule is always declared."
   default     = false
 }
 
@@ -246,4 +246,22 @@ variable "dns_sync_zip_path" {
   type        = string
   description = "Path to the built Go Lambda zip, relative to this Terraform directory."
   default     = "../dns-sync/.build/lambda_function.zip"
+}
+
+variable "dns_sync_cloudflare_zone_id" {
+  type        = string
+  description = "Cloudflare zone ID for the monolith DNS-sync Lambda."
+  default     = ""
+}
+
+variable "dns_sync_cloudflare_record_id" {
+  type        = string
+  description = "The single Cloudflare DNS record ID the monolith Lambda may update."
+  default     = ""
+}
+
+variable "dns_sync_cloudflare_record_name" {
+  type        = string
+  description = "Expected DNS name for the monolith A record; the handler rejects a mismatch."
+  default     = "api.bflow-studio.com"
 }

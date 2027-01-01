@@ -25,8 +25,3 @@
 !*.env.example
 !*.env.*.example
 /local-files/
-
-# The source directory copy created during extraction is retained locally,
-# while Terraform uses the sibling dns-sync path preserved from the original.
-/stacks/ecs/dns-sync/dns-sync/
-/stacks/ecs/mcp/dns-sync/dns-sync/

@@ -1,0 +1,231 @@
+name: Deploy Serverless infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment to plan and deploy
+        required: true
+        type: choice
+        options: [staging, production]
+      change:
+        description: Release, issue, or change identifier
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: bflow-serverless-infra-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  application-ci:
+    if: github.ref == 'refs/heads/main'
+    uses: DiazzzDev/BFlow-Financial-Engine-Serverless/.github/workflows/ci.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
+
+  build:
+    needs: application-ci
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out infrastructure repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out Serverless application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DiazzzDev/BFlow-Financial-Engine-Serverless
+          ref: main
+          path: serverless-source
+          token: ${{ secrets.SERVERLESS_REPOSITORY_READ_TOKEN || github.token }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: serverless-source/go.mod
+          cache-dependency-path: serverless-source/go.sum
+      - name: Build Lambda packages for the central Terraform stack
+        env:
+          LAMBDA_OUTPUT_DIR: ${{ github.workspace }}/stacks/serverless/dist
+        run: bash serverless-source/scripts/build-lambdas.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: serverless-lambda-packages
+          path: stacks/serverless/dist/*.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  plan:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}-plan
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out infrastructure repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out Serverless application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: DiazzzDev/BFlow-Financial-Engine-Serverless
+          ref: main
+          path: serverless-source
+          token: ${{ secrets.SERVERLESS_REPOSITORY_READ_TOKEN || github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: serverless-lambda-packages
+          path: stacks/serverless/dist
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Require state handoff and deployment settings
+        env:
+          TF_STATE_READY: ${{ vars.TF_STATE_READY }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          PLAN_ROLE: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          TF_VARS_HCL: ${{ secrets.TF_VARS_HCL }}
+        run: |
+          set -eu
+          test "$TF_STATE_READY" = true || { echo "TF_STATE_READY must be true after state bootstrap/import review."; exit 1; }
+          test -n "$TF_STATE_BUCKET" && test -n "$AWS_REGION" && test -n "$PLAN_ROLE" || { echo "Configure state bucket, region, and plan role in this environment."; exit 1; }
+          [[ "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || { echo "Configure the 12-digit AWS_ACCOUNT_ID for this environment."; exit 1; }
+          test -n "$TF_VARS_HCL" || { echo "Configure TF_VARS_HCL in this environment."; exit 1; }
+          python3 scripts/serverless/check_deploy_config.py --terraform-dir stacks/serverless/production
+          printf '%s\n' "$TF_VARS_HCL" > stacks/serverless/production/ci.auto.tfvars
+      - name: Configure read-only AWS role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Confirm the plan role account
+        env:
+          EXPECTED_AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          set -eu
+          actual="$(aws sts get-caller-identity --query Account --output text)"
+          test "$actual" = "$EXPECTED_AWS_ACCOUNT_ID" || { echo "Plan role resolved to an unexpected AWS account."; exit 1; }
+      - name: Check application-to-infrastructure contracts
+        env:
+          SERVERLESS_ROOT: ${{ github.workspace }}/serverless-source
+          SERVERLESS_TERRAFORM_DIR: ${{ github.workspace }}/stacks/serverless/production
+        run: |
+          python3 scripts/serverless/check_endpoint_map.py
+          python3 scripts/serverless/check_lambda_config.py
+      - name: Verify runtime references without reading secret values
+        env:
+          TF_VARS_HCL: ${{ secrets.TF_VARS_HCL }}
+        run: |
+          python3 scripts/serverless/check_runtime_inputs.py \
+            stacks/serverless/production/ci.auto.tfvars \
+            --terraform-dir stacks/serverless/production
+      - name: Create saved infrastructure plan
+        working-directory: stacks/serverless/production
+        env:
+          TARGET: ${{ inputs.target }}
+          CHANGE: ${{ inputs.change }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          set -eu
+          terraform init -reconfigure \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=bflow-serverless/$TARGET.tfstate" \
+            -backend-config="region=$AWS_REGION" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+          terraform plan -input=false -out=tfplan
+          terraform show -no-color tfplan > plan.txt
+          {
+            echo "### Infrastructure plan: $TARGET"
+            echo "Change: $CHANGE"
+            echo '```'
+            cat plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: serverless-terraform-plan-${{ inputs.target }}
+          path: stacks/serverless/production/tfplan
+          if-no-files-found: error
+          retention-days: 1
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out infrastructure repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require apply environment settings
+        env:
+          TF_STATE_READY: ${{ vars.TF_STATE_READY }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          APPLY_ROLE: ${{ vars.AWS_APPLY_ROLE_ARN }}
+        run: |
+          set -eu
+          test "$TF_STATE_READY" = true || { echo "TF_STATE_READY must be true in the apply environment after state review."; exit 1; }
+          test -n "$TF_STATE_BUCKET" && test -n "$AWS_REGION" && test -n "$APPLY_ROLE" || { echo "Configure state bucket, region, and apply role in this environment."; exit 1; }
+          [[ "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || { echo "Configure the 12-digit AWS_ACCOUNT_ID for this environment."; exit 1; }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: serverless-lambda-packages
+          path: stacks/serverless/dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: serverless-terraform-plan-${{ inputs.target }}
+          path: stacks/serverless/production
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Configure deployment AWS role
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Confirm the apply role account
+        env:
+          EXPECTED_AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          set -eu
+          actual="$(aws sts get-caller-identity --query Account --output text)"
+          test "$actual" = "$EXPECTED_AWS_ACCOUNT_ID" || { echo "Apply role resolved to an unexpected AWS account."; exit 1; }
+      - name: Apply the reviewed saved plan
+        working-directory: stacks/serverless/production
+        env:
+          TARGET: ${{ inputs.target }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          set -eu
+          terraform init -reconfigure \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="key=bflow-serverless/$TARGET.tfstate" \
+            -backend-config="region=$AWS_REGION" \
+            -backend-config="encrypt=true" \
+            -backend-config="use_lockfile=true"
+          terraform apply -input=false tfplan
+      - name: Publish non-sensitive deployment outputs
+        working-directory: stacks/serverless/production
+        run: |
+          {
+            echo "### Serverless deployment outputs"
+            echo "Read API base URL: $(terraform output -raw read_api_base_url)"
+            echo "Read API authorizer ID: $(terraform output -raw read_api_authorizer_id)"
+            echo "Write API Lambda names:"
+            echo '```json'
+            terraform output -json write_api_lambda_names
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

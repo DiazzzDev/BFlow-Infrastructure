@@ -153,6 +153,10 @@ resource "aws_scheduler_schedule" "idempotency_cleanup" {
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "idempotency-cleanup" } })
 
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
+
     retry_policy {
       maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 2
@@ -171,6 +175,10 @@ resource "aws_scheduler_schedule" "wallet_invitation_cleanup" {
     arn      = aws_lambda_function.maintenance.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "wallet-invitation-cleanup" } })
+
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
 
     retry_policy {
       maximum_event_age_in_seconds = 3600
@@ -191,6 +199,10 @@ resource "aws_scheduler_schedule" "stored_file_cleanup" {
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "stored-file-cleanup" } })
 
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
+
     retry_policy {
       maximum_event_age_in_seconds = 3600
       maximum_retry_attempts       = 2
@@ -209,6 +221,10 @@ resource "aws_scheduler_schedule" "account_hard_deletion" {
     arn      = aws_lambda_function.maintenance.arn
     role_arn = aws_iam_role.scheduler_invoke.arn
     input    = jsonencode({ detail = { job = "account-hard-deletion", dryRun = false } })
+
+    dead_letter_config {
+      arn = aws_sqs_queue.scheduler_failures.arn
+    }
 
     retry_policy {
       maximum_event_age_in_seconds = 3600

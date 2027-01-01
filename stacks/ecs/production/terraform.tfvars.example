@@ -36,3 +36,6 @@ db_provider = "supabase"
 # Existing resources must be imported before the first apply. See README.md.
 # manage_cognito_client = true
 # dns_sync_enabled      = true
+# dns_sync_cloudflare_zone_id = "<Cloudflare zone ID>"
+# dns_sync_cloudflare_record_id = "<Cloudflare API A record ID>"
+# dns_sync_cloudflare_record_name = "api.bflow-studio.com"

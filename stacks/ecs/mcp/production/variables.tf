@@ -27,10 +27,10 @@ variable "shared_public_subnet_names" {
   default     = ["bflow-public-a", "bflow-public-b"]
 }
 
-variable "shared_event_rule_name" {
+variable "shared_service_action_event_rule_name" {
   type        = string
-  description = "EventBridge rule owned by the monolith (only exists when its dns_sync_enabled is true). bflow-mcp's Lambda is attached as an additional target."
-  default     = "bflow-ecs-task-state-change"
+  description = "Shared ECS Service Action rule owned by the monolith and created before enabling MCP DNS sync."
+  default     = "bflow-ecs-service-steady-state"
 }
 
 # ---------------------------------------------------------------------------
@@ -222,9 +222,8 @@ variable "dns_sync_enabled" {
 
 variable "dns_sync_zip_path" {
   type        = string
-  description = "Built Lambda zip. The Go source lives ONLY in BFlow-Financial-Engine/infra/dns-sync (same binary, configured per service by env vars); build it there and point this at the resulting lambda_function.zip."
-  default     = null
-  nullable    = true
+  description = "Built Lambda zip created from the shared source in stacks/ecs/dns-sync."
+  default     = "../../dns-sync/.build/lambda_function.zip"
 }
 
 variable "dns_sync_log_retention_days" {
@@ -252,8 +251,26 @@ variable "dns_sync_secret_name" {
 
 variable "dns_sync_event_target_id" {
   type        = string
-  description = "Target id on the shared rule. The bash script used Id=2 (the monolith's Lambda is the other target)."
+  description = "Existing MCP EventBridge target ID, retained while moving it to the shared service-action rule."
   default     = "2"
+}
+
+variable "dns_sync_cloudflare_zone_id" {
+  type        = string
+  description = "Cloudflare zone used by the MCP DNS-sync Lambda."
+  default     = "26b6963aee1874762c90d416cca5da45"
+}
+
+variable "dns_sync_cloudflare_record_id" {
+  type        = string
+  description = "The single Cloudflare DNS record ID the MCP Lambda may update."
+  default     = "101fc8bb60e1e64d86bed71d378c3b85"
+}
+
+variable "dns_sync_cloudflare_record_name" {
+  type        = string
+  description = "Expected name of the MCP Cloudflare A record; the handler refuses to update a mismatched record."
+  default     = "mcp.bflow-studio.com"
 }
 
 # ---------------------------------------------------------------------------

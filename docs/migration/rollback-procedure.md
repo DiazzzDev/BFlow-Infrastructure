@@ -1,52 +1,49 @@
-# Procedimiento de rollback
+# Rollback procedure
 
-Este procedimiento cubre la extracción del state de Terraform y el retorno de
-tráfico a ECS si una migración futura a Serverless falla. La extracción por sí
-sola no cambia recursos AWS ni rutas de tráfico.
+This procedure covers Terraform state extraction and returning traffic to ECS
+if a future Serverless migration fails. State extraction alone does not change
+AWS resources or traffic routes.
 
-## Antes de migrar state
+## Before migrating state
 
-1. Confirma la cuenta y región AWS con el operador.
-2. Verifica que el bucket dedicado de state tenga versionamiento, cifrado y
-   bloqueo de acceso público.
-3. Respalda el state actual a un archivo local protegido. Los estados ECS
-   actuales son locales, así que copia primero los archivos sin inicializar el
-   backend S3:
+1. Confirm the AWS account and region with the operator.
+2. Verify that the dedicated state bucket has versioning, encryption, and
+   public access blocked.
+3. Back up the current state to a protected local file. The ECS state files are
+   currently local, so copy them before initializing the S3 backend:
 
    ```bash
    cp stacks/ecs/production/terraform.tfstate ecs-monolith-before-migration.tfstate
    cp stacks/ecs/mcp/production/terraform.tfstate ecs-mcp-before-migration.tfstate
    ```
 
-   Cuando un stack ya use S3, respáldalo con `terraform state pull` en vez de
-   copiar un state local. No agregues los respaldos a Git.
+   If a stack already uses S3, back it up with `terraform state pull` instead of
+   copying a local state file. Do not commit backups to Git.
 
-4. Confirma que cada stack tiene su propia clave S3 y el `backend.hcl` correcto.
-5. Ejecuta `terraform init -migrate-state` en el stack nuevo. No ejecutes
-   `terraform apply` durante la migración.
-6. Compara el número de direcciones de `terraform state list` antes y después.
-   En el monolito, ejecuta `terraform plan`; el resultado esperado es `No
-   changes`.
+4. Confirm that each stack has its own S3 key and the correct `backend.hcl`.
+5. Run `terraform init -migrate-state` in the new stack. Do not run
+   `terraform apply` during migration.
+6. Compare the number of addresses from `terraform state list` before and after.
+   Run `terraform plan` for the monolith; the expected result is `No changes`.
 
-## Revertir la ubicación del state
+## Revert the state location
 
-Si `init -migrate-state` falla antes de finalizar, detente y conserva los dos
-archivos state originales. El comando copia el state; no borres los archivos
-locales de origen.
+If `init -migrate-state` fails before completing, stop and keep both original
+state files. The command copies state; do not delete the local source files.
 
-Si después de la migración quieres regresar a los repos originales:
+If you want to return to the original repositories after migration:
 
-1. Congela los applies y guarda una copia del backend actual:
+1. Freeze applies and save a copy of the current remote state:
 
    ```bash
    terraform -chdir=stacks/ecs/production state pull > ecs-monolith-rollback.tfstate
    terraform -chdir=stacks/ecs/mcp/production state pull > ecs-mcp-rollback.tfstate
    ```
 
-2. Cambia al directorio Terraform original del repo correspondiente, que aún
-   conserva su configuración y state local. Copia el archivo de respaldo más
-   reciente a ese directorio y empújalo al backend local, después de comprobar
-   cuenta, stack y respaldo:
+2. Switch to the original Terraform directory in the corresponding repository,
+   which still has its configuration and local state. Copy the latest backup
+   there and push it to the local backend after checking the account, stack, and
+   backup:
 
    ```bash
    cd ../BFlow-Backend/infra/terraform
@@ -55,25 +52,24 @@ Si después de la migración quieres regresar a los repos originales:
    terraform state push -force ./ecs-mcp-rollback.tfstate
    ```
 
-3. Ejecuta `terraform state list` y `terraform plan` desde el repo original.
-   Continúa solo si el plan coincide con el entorno. Conserva el backend S3 y
-   sus versiones hasta confirmar el rollback.
+3. Run `terraform state list` and `terraform plan` from the original
+   repository. Continue only if the plan matches the environment. Keep the S3
+   backend and its versions until the rollback is confirmed.
 
-No alternes applies entre las dos ubicaciones. Debe existir un único backend
-activo por stack.
+Do not run applies against both locations. There must be one active backend per
+stack.
 
-## Revertir una futura ruta Serverless
+## Roll back a future Serverless route
 
-La pila Serverless se mantiene separada de ECS y su estado no administra los
-recursos del monolito. Si una futura activación presenta fallas:
+The Serverless stack is separate from ECS, and its state does not manage
+monolith resources. If a future activation fails:
 
-1. Detén el despliegue o cambio de rutas Serverless y conserva ECS activo.
-2. Restaura el destino anterior de DNS/API y vuelve a publicar la última imagen
-   estable del servicio ECS mediante el flujo de despliegue del monolito.
-3. Comprueba salud del servicio ECS, login y las rutas críticas antes de cerrar
-   el incidente.
-4. Mantén el state Serverless para analizar el problema. No ejecutes `destroy`
-   como rollback de tráfico; revisa cualquier plan de destrucción por separado.
+1. Stop the Serverless deployment or route change and keep ECS active.
+2. Restore the previous DNS/API target and redeploy the last stable ECS image
+   through the monolith deployment workflow.
+3. Verify ECS health, sign-in, and critical routes before closing the incident.
+4. Keep Serverless state for investigation. Do not use `destroy` as a traffic
+   rollback; review any destroy plan separately.
 
-El cambio de state de Terraform no requiere recrear recursos, y el rollback de
-tráfico no debe modificar el state ECS.
+Terraform state changes do not require resource recreation, and a traffic
+rollback must not modify ECS state.

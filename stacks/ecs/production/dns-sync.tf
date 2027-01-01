@@ -70,17 +70,32 @@ resource "aws_lambda_function" "dns_sync" {
 
   environment { # nosemgrep: terraform.aws.security.aws-lambda-environment-unencrypted.aws-lambda-environment-unencrypted -- Lambda encrypts environment variables with its AWS-managed key; no plaintext secret values are stored here.
     variables = {
-      ECS_CLUSTER_NAME      = var.ecs_cluster_name
-      ECS_SERVICE_NAME      = var.ecs_service_name
-      CLOUDFLARE_SECRET_ARN = aws_secretsmanager_secret.cloudflare_dns[0].arn
+      ECS_CLUSTER_NAME           = var.ecs_cluster_name
+      ECS_SERVICE_NAME           = var.ecs_service_name
+      CLOUDFLARE_SECRET_ARN      = aws_secretsmanager_secret.cloudflare_dns[0].arn
+      CLOUDFLARE_ZONE_ID         = var.dns_sync_cloudflare_zone_id
+      CLOUDFLARE_DNS_RECORD_ID   = var.dns_sync_cloudflare_record_id
+      CLOUDFLARE_DNS_RECORD_NAME = var.dns_sync_cloudflare_record_name
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition = alltrue([
+        trimspace(var.dns_sync_cloudflare_zone_id) != "",
+        trimspace(var.dns_sync_cloudflare_record_id) != "",
+        trimspace(var.dns_sync_cloudflare_record_name) != "",
+      ])
+      error_message = "Set dns_sync_cloudflare_zone_id, dns_sync_cloudflare_record_id, and dns_sync_cloudflare_record_name when DNS sync is enabled."
     }
   }
 }
 
 resource "aws_cloudwatch_event_rule" "ecs_service_steady_state" {
-  count       = var.dns_sync_enabled ? 1 : 0
+  # Shared by the monolith and MCP Lambdas, even when monolith DNS sync is off.
+  count       = 1
   name        = "${var.project_name}-ecs-service-steady-state"
-  description = "Sync Cloudflare DNS after the ECS service is healthy and stable"
+  description = "Shared DNS sync trigger for healthy, steady ECS services"
   event_pattern = jsonencode({
     source      = ["aws.ecs"]
     detail-type = ["ECS Service Action"]
@@ -92,9 +107,10 @@ resource "aws_cloudwatch_event_rule" "ecs_service_steady_state" {
 }
 
 resource "aws_cloudwatch_event_target" "dns_sync" {
-  count = var.dns_sync_enabled ? 1 : 0
-  rule  = aws_cloudwatch_event_rule.ecs_service_steady_state[0].name
-  arn   = aws_lambda_function.dns_sync[0].arn
+  count     = var.dns_sync_enabled ? 1 : 0
+  rule      = aws_cloudwatch_event_rule.ecs_service_steady_state[0].name
+  target_id = "1"
+  arn       = aws_lambda_function.dns_sync[0].arn
 }
 
 resource "aws_lambda_permission" "eventbridge" {

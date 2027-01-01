@@ -17,8 +17,8 @@ cognito_user_pool_id     = "us-east-1_M6tN3H360"
 cognito_hosted_ui_domain = "us-east-1m6tn3h360.auth.us-east-1.amazoncognito.com"
 mcp_public_base_url      = "https://mcp.bflow-studio.com" # must equal BFLOW_MCP_PUBLIC_BASE_URL
 # manage_cognito         = true
-# dns_sync_enabled       = true # requires the monolith's dns_sync_enabled = true
-# dns_sync_zip_path      = "/path/to/BFlow-Financial-Engine/infra/dns-sync/.build/lambda_function.zip"
+# dns_sync_enabled       = true # after the monolith stack creates the shared service-action rule
+# dns_sync_zip_path      = "../../dns-sync/.build/lambda_function.zip" # shared Go source
 
 # Stops the hosted MCP service daily at 00:00 and starts one task at 08:00
 # in America/El_Salvador. The task definition stays registered.
